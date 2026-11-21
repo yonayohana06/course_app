@@ -92,8 +92,15 @@ void main() {
       expect(item.progress, 0.5);
     });
 
-    test('deleteDownload invokes repository', () async {
-      when(() => mockRepo.getAllDownloads()).thenAnswer((_) async => []);
+    test('deleteDownload invokes repository and removes item from state', () async {
+      const existing = DownloadItem(
+        lessonId: 'l1',
+        courseId: 'c1',
+        title: 'Lesson 1',
+        videoUrl: 'url',
+        status: DownloadStatus.completed,
+      );
+      when(() => mockRepo.getAllDownloads()).thenAnswer((_) async => [existing]);
       when(() => mockRepo.deleteDownloadedVideo('l1')).thenAnswer((_) async {});
 
       final container = ProviderContainer(
@@ -104,9 +111,14 @@ void main() {
       addTearDown(container.dispose);
 
       final controller = container.read(downloadListControllerProvider.notifier);
+      await pumpEventQueue();
+
+      expect(container.read(lessonDownloadStateProvider('l1')), isNotNull);
+
       await controller.deleteDownload('l1');
 
       verify(() => mockRepo.deleteDownloadedVideo('l1')).called(1);
+      expect(container.read(lessonDownloadStateProvider('l1')), isNull);
     });
   });
 }

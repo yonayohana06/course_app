@@ -150,7 +150,8 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
       }
     });
 
-    // Automatically transition to offline playback if download completes while viewing
+    // Automatically transition to offline playback if download completes while viewing,
+    // and turn off offline indicator if download is deleted.
     ref.listen(lessonDownloadStateProvider(widget.lessonId), (previous, next) {
       if (previous?.isCompleted != true &&
           next?.isCompleted == true &&
@@ -158,6 +159,12 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
         final currentLesson = lessonAsync.value?.currentLesson;
         if (currentLesson != null) {
           _initializePlayer(currentLesson.videoUrl, localPath: next!.localPath);
+        }
+      } else if (previous?.isCompleted == true && next?.isCompleted != true) {
+        if (mounted && _isOfflinePlayback) {
+          setState(() {
+            _isOfflinePlayback = false;
+          });
         }
       }
     });

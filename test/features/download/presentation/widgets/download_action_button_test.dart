@@ -105,7 +105,15 @@ void main() {
       await tester.tap(find.text('Hapus Unduhan'));
       await tester.pumpAndSettle();
 
+      // Confirm in the deletion dialog
+      expect(find.text('Hapus Video Offline?'), findsOneWidget);
+      expect(find.text('Ya, Hapus'), findsOneWidget);
+      await tester.tap(find.text('Ya, Hapus'));
+      await tester.pumpAndSettle();
+
       verify(() => mockRepo.deleteDownloadedVideo('l1')).called(1);
+      expect(find.byIcon(Icons.download_for_offline_outlined), findsOneWidget);
+      expect(find.text('Video "Lesson 1" berhasil dihapus dari perangkat.'), findsOneWidget);
     });
   });
 }

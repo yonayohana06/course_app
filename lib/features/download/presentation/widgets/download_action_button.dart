@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/design_system/design_system.dart';
 import '../../../course/domain/entities/lesson.dart';
 import '../../domain/entities/download_item.dart';
@@ -16,13 +17,16 @@ class DownloadActionButton extends ConsumerWidget {
   });
 
   void _showDeleteConfirmation(
-      BuildContext context, WidgetRef ref, DownloadItem? item) {
+    BuildContext context,
+    WidgetRef ref,
+    DownloadItem? item,
+  ) {
     showModalBottomSheet<void>(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
       ),
-      builder: (context) {
+      builder: (bottomSheetContext) {
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.base),
@@ -30,13 +34,23 @@ class DownloadActionButton extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Kelola Video Terunduh',
-                  style: AppTypography.heading3,
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.offline_pin_rounded,
+                      color: AppColors.success,
+                      size: 24,
+                    ),
+                    AppSpacing.horizontalSm,
+                    Text(
+                      'Kelola Video Terunduh',
+                      style: AppTypography.heading3,
+                    ),
+                  ],
                 ),
                 AppSpacing.verticalSm,
                 Text(
-                  'Video "${lesson.title}" tersimpan offline di perangkat Anda.',
+                  'Video "${lesson.title}" tersimpan offline di perangkat Anda dan siap diputar tanpa kuota internet.',
                   style: AppTypography.bodyMedium,
                 ),
                 if (item?.localPath != null) ...[
@@ -71,20 +85,18 @@ class DownloadActionButton extends ConsumerWidget {
                   ),
                 ],
                 AppSpacing.verticalLg,
-                AppButton(
+                AppButton.danger(
                   label: 'Hapus Unduhan',
                   icon: Icons.delete_outline_rounded,
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    ref
-                        .read(downloadListControllerProvider.notifier)
-                        .deleteDownload(lesson.id);
+                  onPressed: () async {
+                    Navigator.of(bottomSheetContext).pop();
+                    await _showDeleteDialog(context, ref);
                   },
                 ),
                 AppSpacing.verticalSm,
                 AppButton.outline(
-                  label: 'Batal',
-                  onPressed: () => Navigator.of(context).pop(),
+                  label: 'Tutup',
+                  onPressed: () => Navigator.of(bottomSheetContext).pop(),
                 ),
               ],
             ),
@@ -94,12 +106,76 @@ class DownloadActionButton extends ConsumerWidget {
     );
   }
 
+  Future<void> _showDeleteDialog(BuildContext context, WidgetRef ref) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        icon: const Icon(
+          Icons.delete_forever_rounded,
+          color: AppColors.error,
+          size: 40,
+        ),
+        title: const Text('Hapus Video Offline?'),
+        content: Text(
+          'Video "${lesson.title}" akan dihapus dari penyimpanan perangkat Anda. Anda perlu mengunduhnya kembali jika ingin menonton secara offline.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            child: const Text('Ya, Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await ref
+          .read(downloadListControllerProvider.notifier)
+          .deleteDownload(lesson.id);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(
+                  Icons.check_circle_outline_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                AppSpacing.horizontalSm,
+                Expanded(
+                  child: Text(
+                    'Video "${lesson.title}" berhasil dihapus dari perangkat.',
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: AppColors.textPrimaryLight,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    }
+  }
+
   void _showCancelConfirmation(BuildContext context, WidgetRef ref) {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Batalkan Unduhan?'),
-        content: Text('Apakah Anda ingin membatalkan unduhan "${lesson.title}"?'),
+        content: Text(
+          'Apakah Anda ingin membatalkan unduhan "${lesson.title}"?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -112,8 +188,10 @@ class DownloadActionButton extends ConsumerWidget {
                   .read(downloadListControllerProvider.notifier)
                   .cancelDownload(lesson.id);
             },
-            child: const Text('Ya, Batalkan',
-                style: TextStyle(color: AppColors.error)),
+            child: const Text(
+              'Ya, Batalkan',
+              style: TextStyle(color: AppColors.error),
+            ),
           ),
         ],
       ),
@@ -146,8 +224,9 @@ class DownloadActionButton extends ConsumerWidget {
                       value: progress > 0 ? progress : null,
                       strokeWidth: 3,
                       color: AppColors.primary,
-                      backgroundColor:
-                          AppColors.primary.withValues(alpha: 0.15),
+                      backgroundColor: AppColors.primary.withValues(
+                        alpha: 0.15,
+                      ),
                     ),
                     Text(
                       '$percentage%',
@@ -168,8 +247,10 @@ class DownloadActionButton extends ConsumerWidget {
         return Tooltip(
           message: 'Tersimpan Offline. Ketuk untuk opsi.',
           child: IconButton(
-            icon: const Icon(Icons.check_circle_rounded,
-                color: AppColors.success),
+            icon: const Icon(
+              Icons.download_done_rounded,
+              color: AppColors.secondary,
+            ),
             onPressed: () =>
                 _showDeleteConfirmation(context, ref, downloadItem),
           ),
@@ -192,7 +273,7 @@ class DownloadActionButton extends ConsumerWidget {
         return Tooltip(
           message: 'Unduh video untuk ditonton offline',
           child: IconButton(
-            icon: const Icon(Icons.download_for_offline_outlined),
+            icon: const Icon(Icons.file_download_outlined),
             onPressed: () => ref
                 .read(downloadListControllerProvider.notifier)
                 .startDownload(lesson),

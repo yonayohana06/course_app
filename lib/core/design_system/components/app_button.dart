@@ -9,6 +9,7 @@ enum AppButtonVariant {
   secondary,
   outline,
   text,
+  danger,
 }
 
 class AppButton extends StatelessWidget {
@@ -55,6 +56,15 @@ class AppButton extends StatelessWidget {
     this.isLoading = false,
     this.isFullWidth = false,
   }) : variant = AppButtonVariant.text;
+
+  const AppButton.danger({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.isLoading = false,
+    this.isFullWidth = false,
+  }) : variant = AppButtonVariant.danger;
 
   @override
   Widget build(BuildContext context) {
@@ -192,6 +202,29 @@ class AppButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
               vertical: AppSpacing.sm,
+            ),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.borderMd,
+            ),
+          ),
+          onPressed: isEnabled ? onPressed : null,
+          child: content,
+        );
+        break;
+
+      case AppButtonVariant.danger:
+        button = ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor:
+                isEnabled ? AppColors.error : const Color(0xFFE2E8F0),
+            foregroundColor:
+                isEnabled ? Colors.white : const Color(0xFF94A3B8),
+            disabledBackgroundColor: const Color(0xFFE2E8F0),
+            disabledForegroundColor: const Color(0xFF94A3B8),
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
             ),
             shape: const RoundedRectangleBorder(
               borderRadius: AppRadius.borderMd,

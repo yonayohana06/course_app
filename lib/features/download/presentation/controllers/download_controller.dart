@@ -49,11 +49,17 @@ class DownloadListController extends Notifier<Map<String, DownloadItem>> {
   Future<void> cancelDownload(String lessonId) async {
     final repository = ref.read(downloadRepositoryProvider);
     await repository.cancelDownload(lessonId);
+    final updated = Map<String, DownloadItem>.from(state);
+    updated.remove(lessonId);
+    state = updated;
   }
 
   Future<void> deleteDownload(String lessonId) async {
     final repository = ref.read(downloadRepositoryProvider);
     await repository.deleteDownloadedVideo(lessonId);
+    final updated = Map<String, DownloadItem>.from(state);
+    updated.remove(lessonId);
+    state = updated;
   }
 }
 
