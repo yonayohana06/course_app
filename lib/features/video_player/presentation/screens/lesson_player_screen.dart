@@ -73,7 +73,8 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
           localPath != null && File(localPath).existsSync();
       final controller = hasLocalFile
           ? VideoPlayerController.file(File(localPath))
-          : VideoPlayerController.networkUrl(Uri.parse(videoUrl));
+          : VideoPlayerController.networkUrl(
+              Uri.parse(Uri.encodeFull(videoUrl.trim())));
       await controller.initialize();
 
       if (!mounted) {
@@ -148,6 +149,18 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
       }
     });
 
+    // Automatically transition to offline playback if download completes while viewing
+    ref.listen(lessonDownloadStateProvider(widget.lessonId), (previous, next) {
+      if (previous?.isCompleted != true &&
+          next?.isCompleted == true &&
+          next?.localPath != null) {
+        final currentLesson = lessonAsync.value?.currentLesson;
+        if (currentLesson != null) {
+          _initializePlayer(currentLesson.videoUrl, localPath: next!.localPath);
+        }
+      }
+    });
+
     final bool useSplitView = context.useSplitView;
     final bool isCompactH = context.isCompactHeight;
 
@@ -212,22 +225,23 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
             }
 
             // Initial load for video player
+            final String expectedIdentifier = localPath ?? lesson.videoUrl;
             if (_videoPlayerController == null &&
                 !_isInitializingVideo &&
                 _videoError == null &&
-                _currentLoadedVideoUrl != lesson.videoUrl) {
+                _currentLoadedVideoUrl != expectedIdentifier) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) {
-                  _initializePlayer(lesson.videoUrl);
+                  _initializePlayer(lesson.videoUrl, localPath: localPath);
                 }
               });
             }
 
             if (useSplitView) {
-              return _buildWideLayout(lesson, playerState);
+              return _buildWideLayout(lesson, playerState, localPath: localPath);
             }
 
-            return _buildCompactLayout(lesson, playerState);
+            return _buildCompactLayout(lesson, playerState, localPath: localPath);
           },
         ),
       ),
@@ -235,7 +249,11 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
   }
 
   /// Single-column layout optimized for mobile screens and tablet portrait
-  Widget _buildCompactLayout(Lesson lesson, LessonPlayerState playerState) {
+  Widget _buildCompactLayout(
+    Lesson lesson,
+    LessonPlayerState playerState, {
+    String? localPath,
+  }) {
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
@@ -244,7 +262,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildVideoViewport(lesson),
+              _buildVideoViewport(lesson, localPath: localPath),
               Padding(
                 padding: AppSpacing.paddingCard,
                 child: _buildLessonDetails(lesson, playerState),
@@ -257,7 +275,11 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
   }
 
   /// Two-column layout for wide screens, tablets, and phones in landscape
-  Widget _buildWideLayout(Lesson lesson, LessonPlayerState playerState) {
+  Widget _buildWideLayout(
+    Lesson lesson,
+    LessonPlayerState playerState, {
+    String? localPath,
+  }) {
     final bool isCompactH = context.isCompactHeight;
     // Balanced 58/42 flex on compact landscape (iPhone) gives ample room for playlist titles,
     // while 65/35 is used on spacious tablet/desktop displays.
@@ -302,7 +324,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildVideoViewport(lesson),
+                        _buildVideoViewport(lesson, localPath: localPath),
                         Padding(
                           padding: isCompactH
                               ? const EdgeInsets.all(AppSpacing.md)
@@ -338,7 +360,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
     );
   }
 
-  Widget _buildVideoViewport(Lesson lesson) {
+  Widget _buildVideoViewport(Lesson lesson, {String? localPath}) {
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: Container(
@@ -368,7 +390,10 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
                       AppButton(
                         label: 'Coba Lagi',
                         icon: Icons.refresh_rounded,
-                        onPressed: () => _initializePlayer(lesson.videoUrl),
+                        onPressed: () => _initializePlayer(
+                          lesson.videoUrl,
+                          localPath: localPath,
+                        ),
                       ),
                     ],
                   ),
