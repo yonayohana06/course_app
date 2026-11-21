@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/design_system/design_system.dart';
+import '../../../../core/error/failure.dart';
 import '../controllers/course_list_controller.dart';
 import '../widgets/course_card.dart';
 import '../widgets/empty_state_view.dart';
@@ -71,12 +72,17 @@ class _CourseListScreenState extends ConsumerState<CourseListScreen> {
         loading: () => const AppLoadingIndicator(
           message: 'Memuat daftar kursus...',
         ),
-        error: (err, stack) => ErrorStateView(
-          message: err.toString().replaceAll('Exception: ', ''),
-          onRetry: () {
-            ref.read(courseListControllerProvider.notifier).refresh();
-          },
-        ),
+        error: (err, stack) {
+          final message = err is Failure
+              ? err.message
+              : err.toString().replaceAll('Exception: ', '');
+          return ErrorStateView(
+            message: message,
+            onRetry: () {
+              ref.read(courseListControllerProvider.notifier).refresh();
+            },
+          );
+        },
         data: (allCourses) {
           if (allCourses.isEmpty) {
             return EmptyStateView(

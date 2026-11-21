@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/error/error_handler.dart';
 import '../../../../core/utils/storage_directory_provider.dart';
 import '../../../course/domain/entities/lesson.dart';
 import '../../domain/entities/download_item.dart';
@@ -14,7 +16,8 @@ final downloadLocalDataSourceProvider = Provider<DownloadLocalDataSource>((ref) 
 });
 
 final downloadNetworkDataSourceProvider = Provider<DownloadNetworkDataSource>((ref) {
-  return DioDownloadNetworkDataSource();
+  final dio = ref.watch(dioProvider);
+  return DioDownloadNetworkDataSource(dio: dio);
 });
 
 final downloadRepositoryProvider = Provider<DownloadRepository>((ref) {
@@ -118,9 +121,10 @@ class DownloadRepositoryImpl implements DownloadRepository {
           errorMessage: null,
         );
       } else {
+        final failure = ErrorHandler.handle(e);
         currentItem = currentItem.copyWith(
           status: DownloadStatus.failed,
-          errorMessage: e.toString().replaceAll('Exception: ', ''),
+          errorMessage: failure.message,
         );
         await localDataSource.saveDownloadItem(currentItem);
       }

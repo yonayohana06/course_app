@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 import 'package:chewie/chewie.dart';
 import '../../../../core/design_system/design_system.dart';
+import '../../../../core/error/failure.dart';
 import '../../../course/domain/entities/lesson.dart';
 import '../../../course/presentation/widgets/error_state_view.dart';
 import '../../../download/presentation/controllers/download_controller.dart';
@@ -214,10 +215,15 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
           loading: () => const AppLoadingIndicator(
             message: 'Memuat data materi...',
           ),
-          error: (err, _) => ErrorStateView(
-            message: err.toString().replaceAll('Exception: ', ''),
-            onRetry: () => ref.refresh(lessonDetailProvider(param)),
-          ),
+          error: (err, _) {
+            final message = err is Failure
+                ? err.message
+                : err.toString().replaceAll('Exception: ', '');
+            return ErrorStateView(
+              message: message,
+              onRetry: () => ref.refresh(lessonDetailProvider(param)),
+            );
+          },
           data: (playerState) {
             final lesson = playerState.currentLesson;
             if (lesson == null) {

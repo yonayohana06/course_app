@@ -3,7 +3,7 @@
 /// In Clean Architecture, Domain and Presentation layers should never depend on
 /// third-party network exceptions like [DioException] or [SocketException].
 /// Instead, all errors are mapped into domain-friendly [Failure] subclasses.
-abstract class Failure {
+abstract class Failure implements Exception {
   final String message;
   final int? statusCode;
 

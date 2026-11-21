@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/design_system/design_system.dart';
+import '../../../../core/error/failure.dart';
 import '../../domain/entities/course.dart';
 import '../controllers/course_detail_controller.dart';
 import '../widgets/course_header.dart';
@@ -43,10 +44,15 @@ class CourseDetailScreen extends ConsumerWidget {
           loading: () => const AppLoadingIndicator(
             message: 'Memuat detail kursus...',
           ),
-          error: (err, _) => ErrorStateView(
-            message: err.toString().replaceAll('Exception: ', ''),
-            onRetry: () => ref.refresh(courseDetailProvider(courseId)),
-          ),
+          error: (err, _) {
+            final message = err is Failure
+                ? err.message
+                : err.toString().replaceAll('Exception: ', '');
+            return ErrorStateView(
+              message: message,
+              onRetry: () => ref.refresh(courseDetailProvider(courseId)),
+            );
+          },
           data: (course) {
             if (context.useSplitView) {
               return _buildWideLayout(context, course);
