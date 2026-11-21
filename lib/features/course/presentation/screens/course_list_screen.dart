@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/error/failure.dart';
 import '../../../download/presentation/controllers/download_controller.dart';
@@ -46,10 +47,7 @@ class _CourseListScreenState extends ConsumerState<CourseListScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'E-Learning Platform',
-              style: AppTypography.heading2,
-            ),
+            const Text('E-Learning Platform', style: AppTypography.heading2),
             if (!isCompactH)
               Text(
                 'Tingkatkan skill engineering Anda',
@@ -60,8 +58,9 @@ class _CourseListScreenState extends ConsumerState<CourseListScreen> {
         actions: [
           Consumer(
             builder: (context, ref, child) {
-              final activeDownloadsCount =
-                  ref.watch(activeDownloadsProvider).length;
+              final activeDownloadsCount = ref
+                  .watch(activeDownloadsProvider)
+                  .length;
               const iconWidget = Icon(Icons.file_download_outlined);
 
               return IconButton(
@@ -79,194 +78,186 @@ class _CourseListScreenState extends ConsumerState<CourseListScreen> {
               );
             },
           ),
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Muat Ulang',
-            onPressed: () {
-              ref.read(courseListControllerProvider.notifier).refresh();
-            },
-          ),
         ],
       ),
       body: SafeArea(
         top: false,
         child: coursesAsync.when(
-        loading: () => const AppLoadingIndicator(
-          message: 'Memuat daftar kursus...',
-        ),
-        error: (err, stack) {
-          final message = err is Failure
-              ? err.message
-              : err.toString().replaceAll('Exception: ', '');
-          return ErrorStateView(
-            message: message,
-            onRetry: () {
-              ref.read(courseListControllerProvider.notifier).refresh();
-            },
-          );
-        },
-        data: (allCourses) {
-          if (allCourses.isEmpty) {
-            return EmptyStateView(
-              onAction: () =>
-                  ref.read(courseListControllerProvider.notifier).refresh(),
-              actionLabel: 'Muat Ulang',
+          loading: () =>
+              const AppLoadingIndicator(message: 'Memuat daftar kursus...'),
+          error: (err, stack) {
+            final message = err is Failure
+                ? err.message
+                : err.toString().replaceAll('Exception: ', '');
+            return ErrorStateView(
+              message: message,
+              onRetry: () {
+                ref.read(courseListControllerProvider.notifier).refresh();
+              },
             );
-          }
+          },
+          data: (allCourses) {
+            if (allCourses.isEmpty) {
+              return EmptyStateView(
+                onAction: () =>
+                    ref.read(courseListControllerProvider.notifier).refresh(),
+                actionLabel: 'Muat Ulang',
+              );
+            }
 
-          final categories = [
-            'Semua',
-            ...{for (final c in allCourses) c.category},
-          ];
+            final categories = [
+              'Semua',
+              ...{for (final c in allCourses) c.category},
+            ];
 
-          return Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppBreakpoints.maxContentWidth,
-              ),
-              child: Column(
-                children: [
-                  // Search bar with Design System Component
-                  AppSearchField(
-                    controller: _searchController,
-                    hintText: 'Cari kursus atau instruktur...',
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.base,
-                      AppSpacing.sm,
-                      AppSpacing.base,
-                      AppSpacing.sm,
-                    ),
-                    onChanged: (val) {
-                      ref.read(searchQueryProvider.notifier).setQuery(val);
-                    },
-                    onClear: () {
-                      ref.read(searchQueryProvider.notifier).setQuery('');
-                    },
-                  ),
-
-                  // Category chips with AppBadge
-                  SizedBox(
-                    height: 38,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.base,
+            return Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppBreakpoints.maxContentWidth,
+                ),
+                child: Column(
+                  children: [
+                    // Search bar with Design System Component
+                    AppSearchField(
+                      controller: _searchController,
+                      hintText: 'Cari kursus atau instruktur...',
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.base,
+                        AppSpacing.sm,
+                        AppSpacing.base,
+                        AppSpacing.sm,
                       ),
-                      itemCount: categories.length,
-                      separatorBuilder: (context, index) =>
-                          AppSpacing.horizontalSm,
-                      itemBuilder: (context, index) {
-                        final cat = categories[index];
-                        final isSelected = cat == selectedCategory;
-                        return AppBadge.category(
-                          label: cat,
-                          isSelected: isSelected,
-                          onTap: () {
-                            ref
-                                .read(selectedCategoryProvider.notifier)
-                                .setCategory(cat);
-                          },
-                        );
+                      onChanged: (val) {
+                        ref.read(searchQueryProvider.notifier).setQuery(val);
+                      },
+                      onClear: () {
+                        ref.read(searchQueryProvider.notifier).setQuery('');
                       },
                     ),
-                  ),
 
-                  AppSpacing.verticalSm,
-
-                  // Filtered list or empty filter message
-                  Expanded(
-                    child: filteredCoursesAsync.when(
-                      loading: () => const AppLoadingIndicator(),
-                      error: (err, _) => ErrorStateView(
-                        message: err.toString(),
-                        onRetry: () => ref
-                            .read(courseListControllerProvider.notifier)
-                            .refresh(),
-                      ),
-                      data: (filteredList) {
-                        if (filteredList.isEmpty) {
-                          return EmptyStateView(
-                            title: 'Tidak ada kursus yang cocok',
-                            message:
-                                'Coba ubah kata kunci pencarian atau kategori filter.',
-                            icon: Icons.search_off_rounded,
-                            onAction: () {
+                    // Category chips with AppBadge
+                    SizedBox(
+                      height: 38,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.base,
+                        ),
+                        itemCount: categories.length,
+                        separatorBuilder: (context, index) =>
+                            AppSpacing.horizontalSm,
+                        itemBuilder: (context, index) {
+                          final cat = categories[index];
+                          final isSelected = cat == selectedCategory;
+                          return AppBadge.category(
+                            label: cat,
+                            isSelected: isSelected,
+                            onTap: () {
                               ref
                                   .read(selectedCategoryProvider.notifier)
-                                  .setCategory('Semua');
-                              ref
-                                  .read(searchQueryProvider.notifier)
-                                  .setQuery('');
-                              _searchController.clear();
+                                  .setCategory(cat);
                             },
-                            actionLabel: 'Reset Filter',
                           );
-                        }
+                        },
+                      ),
+                    ),
 
-                        final bool isCompact = context.isCompact;
+                    AppSpacing.verticalSm,
 
-                        return RefreshIndicator(
-                          onRefresh: () => ref
+                    // Filtered list or empty filter message
+                    Expanded(
+                      child: filteredCoursesAsync.when(
+                        loading: () => const AppLoadingIndicator(),
+                        error: (err, _) => ErrorStateView(
+                          message: err.toString(),
+                          onRetry: () => ref
                               .read(courseListControllerProvider.notifier)
                               .refresh(),
-                          child: isCompact
-                              ? ListView.separated(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    AppSpacing.base,
-                                    AppSpacing.sm,
-                                    AppSpacing.base,
-                                    AppSpacing.xl,
+                        ),
+                        data: (filteredList) {
+                          if (filteredList.isEmpty) {
+                            return EmptyStateView(
+                              title: 'Tidak ada kursus yang cocok',
+                              message: 'Coba ubah kata kunci pencarian atau kategori filter.',
+                              icon: Icons.search_off_rounded,
+                              onAction: () {
+                                ref
+                                    .read(selectedCategoryProvider.notifier)
+                                    .setCategory('Semua');
+                                ref
+                                    .read(searchQueryProvider.notifier)
+                                    .setQuery('');
+                                _searchController.clear();
+                              },
+                              actionLabel: 'Reset Filter',
+                            );
+                          }
+
+                          final bool isCompact = context.isCompact;
+
+                          return RefreshIndicator(
+                            onRefresh: () => ref
+                                .read(courseListControllerProvider.notifier)
+                                .refresh(),
+                            child: isCompact
+                                ? ListView.separated(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      AppSpacing.base,
+                                      AppSpacing.sm,
+                                      AppSpacing.base,
+                                      AppSpacing.xl,
+                                    ),
+                                    itemCount: filteredList.length,
+                                    separatorBuilder: (context, index) =>
+                                        AppSpacing.verticalBase,
+                                    itemBuilder: (context, index) {
+                                      final course = filteredList[index];
+                                      return CourseCard(
+                                        course: course,
+                                        onTap: () {
+                                          context.go('/courses/${course.id}');
+                                        },
+                                      );
+                                    },
+                                  )
+                                : GridView.builder(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      AppSpacing.base,
+                                      AppSpacing.sm,
+                                      AppSpacing.base,
+                                      AppSpacing.xl,
+                                    ),
+                                    gridDelegate:
+                                        SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount:
+                                              context.courseGridColumns,
+                                          crossAxisSpacing: AppSpacing.base,
+                                          mainAxisSpacing: AppSpacing.base,
+                                          mainAxisExtent: 420,
+                                        ),
+                                    itemCount: filteredList.length,
+                                    itemBuilder: (context, index) {
+                                      final course = filteredList[index];
+                                      return CourseCard(
+                                        course: course,
+                                        onTap: () {
+                                          context.go('/courses/${course.id}');
+                                        },
+                                      );
+                                    },
                                   ),
-                                  itemCount: filteredList.length,
-                                  separatorBuilder: (context, index) =>
-                                      AppSpacing.verticalBase,
-                                  itemBuilder: (context, index) {
-                                    final course = filteredList[index];
-                                    return CourseCard(
-                                      course: course,
-                                      onTap: () {
-                                        context.go('/courses/${course.id}');
-                                      },
-                                    );
-                                  },
-                                )
-                              : GridView.builder(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    AppSpacing.base,
-                                    AppSpacing.sm,
-                                    AppSpacing.base,
-                                    AppSpacing.xl,
-                                  ),
-                                  gridDelegate:
-                                      SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: context.courseGridColumns,
-                                    crossAxisSpacing: AppSpacing.base,
-                                    mainAxisSpacing: AppSpacing.base,
-                                    mainAxisExtent: 420,
-                                  ),
-                                  itemCount: filteredList.length,
-                                  itemBuilder: (context, index) {
-                                    final course = filteredList[index];
-                                    return CourseCard(
-                                      course: course,
-                                      onTap: () {
-                                        context.go('/courses/${course.id}');
-                                      },
-                                    );
-                                  },
-                                ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 }
