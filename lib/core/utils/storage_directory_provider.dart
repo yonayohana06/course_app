@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -11,13 +12,12 @@ class AppStorageDirectoryHelper implements StorageDirectoryHelper {
 
   @override
   Future<String> getDownloadDirectoryPath() async {
-    Directory? dir;
+    Directory dir;
     try {
-      dir = await getDownloadsDirectory();
+      dir = await getApplicationSupportDirectory();
     } catch (_) {
-      dir = null;
+      dir = await getApplicationDocumentsDirectory();
     }
-    dir ??= await getApplicationDocumentsDirectory();
 
     final downloadDir = Directory('${dir.path}/downloads/videos');
     if (!downloadDir.existsSync()) {

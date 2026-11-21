@@ -23,82 +23,84 @@ class DownloadActionButton extends ConsumerWidget {
   ) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 600),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
       ),
       builder: (bottomSheetContext) {
+        final bool isCompactH = bottomSheetContext.isCompactHeight;
+
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.base),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.offline_pin_rounded,
-                      color: AppColors.success,
-                      size: 24,
-                    ),
-                    AppSpacing.horizontalSm,
-                    Text(
-                      'Kelola Video Terunduh',
-                      style: AppTypography.heading3,
-                    ),
-                  ],
-                ),
-                AppSpacing.verticalSm,
-                Text(
-                  'Video "${lesson.title}" tersimpan offline di perangkat Anda dan siap diputar tanpa kuota internet.',
-                  style: AppTypography.bodyMedium,
-                ),
-                if (item?.localPath != null) ...[
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.base),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.offline_pin_rounded,
+                        color: AppColors.success,
+                        size: 24,
+                      ),
+                      AppSpacing.horizontalSm,
+                      const Expanded(
+                        child: Text(
+                          'Kelola Video Terunduh',
+                          style: AppTypography.heading3,
+                        ),
+                      ),
+                    ],
+                  ),
                   AppSpacing.verticalSm,
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceLight,
-                      borderRadius: AppRadius.borderSm,
-                      border: Border.all(color: AppColors.borderLight),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  Text(
+                    'Video "${lesson.title}" tersimpan offline di perangkat Anda dan siap diputar tanpa kuota internet.',
+                    style: AppTypography.bodyMedium,
+                  ),
+                  SizedBox(height: isCompactH ? AppSpacing.md : AppSpacing.lg),
+                  if (isCompactH)
+                    Row(
                       children: [
-                        Text(
-                          'Lokasi Berkas:',
-                          style: AppTypography.labelSmall.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimaryLight,
+                        Expanded(
+                          child: AppButton.outline(
+                            label: 'Tutup',
+                            onPressed: () =>
+                                Navigator.of(bottomSheetContext).pop(),
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        SelectableText(
-                          item!.localPath!,
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.textSecondaryLight,
-                            fontSize: 11,
+                        AppSpacing.horizontalMd,
+                        Expanded(
+                          child: AppButton.danger(
+                            label: 'Hapus Unduhan',
+                            icon: Icons.delete_outline_rounded,
+                            onPressed: () async {
+                              Navigator.of(bottomSheetContext).pop();
+                              await _showDeleteDialog(context, ref);
+                            },
                           ),
                         ),
                       ],
+                    )
+                  else ...[
+                    AppButton.danger(
+                      label: 'Hapus Unduhan',
+                      icon: Icons.delete_outline_rounded,
+                      onPressed: () async {
+                        Navigator.of(bottomSheetContext).pop();
+                        await _showDeleteDialog(context, ref);
+                      },
                     ),
-                  ),
+                    AppSpacing.verticalSm,
+                    AppButton.outline(
+                      label: 'Tutup',
+                      onPressed: () => Navigator.of(bottomSheetContext).pop(),
+                    ),
+                  ],
                 ],
-                AppSpacing.verticalLg,
-                AppButton.danger(
-                  label: 'Hapus Unduhan',
-                  icon: Icons.delete_outline_rounded,
-                  onPressed: () async {
-                    Navigator.of(bottomSheetContext).pop();
-                    await _showDeleteDialog(context, ref);
-                  },
-                ),
-                AppSpacing.verticalSm,
-                AppButton.outline(
-                  label: 'Tutup',
-                  onPressed: () => Navigator.of(bottomSheetContext).pop(),
-                ),
-              ],
+              ),
             ),
           ),
         );
