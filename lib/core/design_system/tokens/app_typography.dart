@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'app_colors.dart';
 
 class AppTypography {
   AppTypography._();
@@ -12,7 +11,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 24,
     fontWeight: FontWeight.w800,
-    color: AppColors.textPrimaryLight,
     height: 1.25,
   );
 
@@ -20,7 +18,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 20,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimaryLight,
     height: 1.3,
   );
 
@@ -28,7 +25,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 16,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimaryLight,
     height: 1.3,
   );
 
@@ -37,7 +33,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 15,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimaryLight,
     height: 1.35,
   );
 
@@ -45,7 +40,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimaryLight,
     height: 1.35,
   );
 
@@ -54,7 +48,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 15,
     fontWeight: FontWeight.normal,
-    color: AppColors.textSecondaryLight,
     height: 1.5,
   );
 
@@ -62,7 +55,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.normal,
-    color: AppColors.textSecondaryLight,
     height: 1.45,
   );
 
@@ -70,7 +62,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 13,
     fontWeight: FontWeight.normal,
-    color: AppColors.textSecondaryLight,
     height: 1.4,
   );
 
@@ -79,14 +70,12 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimaryLight,
   );
 
   static const TextStyle labelSmall = TextStyle(
     fontFamily: fontFamily,
     fontSize: 11,
     fontWeight: FontWeight.w600,
-    color: AppColors.textSecondaryLight,
   );
 
   static const TextStyle button = TextStyle(

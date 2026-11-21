@@ -20,3 +20,6 @@ export 'components/app_error_state.dart';
 export 'components/app_loading_indicator.dart';
 export 'components/app_search_field.dart';
 export 'components/responsive_container.dart';
+
+// Extensions
+export 'extensions/theme_extensions.dart';

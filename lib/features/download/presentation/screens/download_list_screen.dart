@@ -213,9 +213,9 @@ class DownloadListScreen extends ConsumerWidget {
                             ),
                             child: Card(
                               elevation: 0,
-                              shape: const RoundedRectangleBorder(
+                              shape: RoundedRectangleBorder(
                                 borderRadius: AppRadius.borderMd,
-                                side: BorderSide(color: AppColors.borderLight),
+                                side: BorderSide(color: context.borderColor),
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.all(AppSpacing.md),

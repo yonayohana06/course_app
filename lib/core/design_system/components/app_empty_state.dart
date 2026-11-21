@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../tokens/app_colors.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
+import '../extensions/theme_extensions.dart';
 import 'app_button.dart';
 
 class AppEmptyState extends StatelessWidget {
@@ -37,11 +39,7 @@ class AppEmptyState extends StatelessWidget {
                 color: AppColors.primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                size: 48,
-                color: AppColors.primary,
-              ),
+              child: Icon(icon, size: 48, color: AppColors.primary),
             ),
             AppSpacing.verticalLg,
             Text(
@@ -53,7 +51,9 @@ class AppEmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: AppTypography.bodyMedium,
+              style: AppTypography.bodyMedium.copyWith(
+                color: context.textSecondaryColor,
+              ),
             ),
             if (customAction != null) ...[
               AppSpacing.verticalXl,

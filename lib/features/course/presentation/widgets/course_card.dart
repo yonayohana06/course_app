@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/design_system/design_system.dart';
 import '../../domain/entities/course.dart';
 
@@ -6,19 +7,15 @@ class CourseCard extends StatelessWidget {
   final Course course;
   final VoidCallback onTap;
 
-  const CourseCard({
-    super.key,
-    required this.course,
-    required this.onTap,
-  });
+  const CourseCard({super.key, required this.course, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Card(
       clipBehavior: Clip.antiAlias,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: AppRadius.borderLg,
-        side: BorderSide(color: AppColors.borderLight),
+        side: BorderSide(color: context.borderColor),
       ),
       elevation: 0,
       child: InkWell(
@@ -92,14 +89,16 @@ class CourseCard extends StatelessWidget {
                     style: AppTypography.bodySmall,
                   ),
                   AppSpacing.verticalSm,
-                  const Divider(height: 1, color: AppColors.borderLight),
+                  Divider(height: 1, color: context.borderColor),
                   AppSpacing.verticalSm,
                   // Metadata row: Instructor, lessons, duration
                   Row(
                     children: [
                       CircleAvatar(
                         radius: 12,
-                        backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                        backgroundColor: AppColors.primary.withValues(
+                          alpha: 0.1,
+                        ),
                         child: Text(
                           course.instructor.name.isNotEmpty
                               ? course.instructor.name[0]
@@ -158,11 +157,7 @@ class CourseCard extends StatelessWidget {
     return Container(
       color: const Color(0xFFE2E8F0),
       child: const Center(
-        child: Icon(
-          Icons.school_rounded,
-          size: 48,
-          color: Color(0xFF94A3B8),
-        ),
+        child: Icon(Icons.school_rounded, size: 48, color: Color(0xFF94A3B8)),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/design_system/design_system.dart';
 import '../../domain/entities/lesson.dart';
 
@@ -24,11 +25,11 @@ class LessonListTile extends StatelessWidget {
       child: Material(
         color: isCurrent
             ? AppColors.primary.withValues(alpha: 0.08)
-            : Colors.white,
+            : context.cardColor,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.borderMd,
           side: BorderSide(
-            color: isCurrent ? AppColors.primaryLight : AppColors.borderLight,
+            color: isCurrent ? AppColors.primaryLight : context.borderColor,
             width: isCurrent ? 1.5 : 1.0,
           ),
         ),
@@ -74,10 +75,7 @@ class LessonListTile extends StatelessWidget {
                   color: AppColors.textSecondaryLight,
                 ),
                 AppSpacing.horizontalXxs,
-                Text(
-                  lesson.duration,
-                  style: AppTypography.labelSmall,
-                ),
+                Text(lesson.duration, style: AppTypography.labelSmall),
               ],
             ),
           ),

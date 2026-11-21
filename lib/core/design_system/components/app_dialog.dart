@@ -4,6 +4,7 @@ import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
+import '../extensions/theme_extensions.dart';
 import 'app_button.dart';
 
 /// Semantic dialog types with matching themed icon representations.
@@ -228,7 +229,7 @@ class AppDialog extends StatelessWidget {
 
     return Dialog(
       shape: const RoundedRectangleBorder(borderRadius: AppRadius.borderXl),
-      backgroundColor: Colors.white,
+      backgroundColor: context.cardColor,
       elevation: 6,
       insetPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -254,7 +255,7 @@ class AppDialog extends StatelessWidget {
                 message,
                 textAlign: TextAlign.center,
                 style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.textSecondaryLight,
+                  color: context.textSecondaryColor,
                   height: 1.4,
                 ),
               ),

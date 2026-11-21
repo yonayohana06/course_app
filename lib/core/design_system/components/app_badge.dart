@@ -1,17 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
+import '../extensions/theme_extensions.dart';
 
-enum AppBadgeVariant {
-  primary,
-  secondary,
-  success,
-  warning,
-  info,
-  outline,
-}
+enum AppBadgeVariant { primary, secondary, success, warning, info, outline }
 
 class AppBadge extends StatelessWidget {
   final String label;
@@ -48,12 +43,8 @@ class AppBadge extends StatelessWidget {
     return AppBadge(
       key: key,
       label: label,
-      backgroundColor: isSelected
-          ? AppColors.primary
-          : AppColors.backgroundLight,
-      textColor: isSelected
-          ? Colors.white
-          : AppColors.textPrimaryLight,
+      backgroundColor: isSelected ? AppColors.primary : null,
+      textColor: isSelected ? Colors.white : null,
       border: isSelected
           ? null
           : const BorderSide(color: AppColors.borderLight),
@@ -67,10 +58,7 @@ class AppBadge extends StatelessWidget {
   }
 
   /// Factory for course difficulty level
-  factory AppBadge.level({
-    Key? key,
-    required String level,
-  }) {
+  factory AppBadge.level({Key? key, required String level}) {
     Color bg;
     Color fg;
     final normalized = level.toLowerCase();
@@ -78,7 +66,8 @@ class AppBadge extends StatelessWidget {
     if (normalized.contains('pemula') || normalized.contains('beginner')) {
       bg = AppColors.success.withValues(alpha: 0.12);
       fg = const Color(0xFF047857);
-    } else if (normalized.contains('menengah') || normalized.contains('intermediate')) {
+    } else if (normalized.contains('menengah') ||
+        normalized.contains('intermediate')) {
       bg = AppColors.warning.withValues(alpha: 0.15);
       fg = const Color(0xFFB45309);
     } else {
@@ -124,17 +113,13 @@ class AppBadge extends StatelessWidget {
   }
 
   /// Factory for informational info badge with icon (e.g. duration, lesson count)
-  factory AppBadge.info({
-    Key? key,
-    required String label,
-    IconData? icon,
-  }) {
+  factory AppBadge.info({Key? key, required String label, IconData? icon}) {
     return AppBadge(
       key: key,
       label: label,
       icon: icon,
-      backgroundColor: AppColors.backgroundLight,
-      textColor: AppColors.textSecondaryLight,
+      backgroundColor: null,
+      textColor: null,
       borderRadius: AppRadius.borderSm,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
@@ -145,19 +130,27 @@ class AppBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveTextColor = textColor ?? AppColors.textPrimaryLight;
-    final effectiveBgColor = backgroundColor ?? AppColors.backgroundLight;
+    final effectiveTextColor = textColor ?? context.textSecondaryColor;
+    final effectiveBgColor =
+        backgroundColor ??
+        (context.isDarkMode
+            ? AppColors.surfaceDark
+            : AppColors.backgroundLight);
+
+    final effectiveBorder = border != null
+        ? Border.fromBorderSide(
+            border!.color == AppColors.borderLight
+                ? BorderSide(color: context.borderColor, width: border!.width)
+                : border!,
+          )
+        : null;
 
     Widget badgeContent = Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         if (icon != null) ...[
-          Icon(
-            icon,
-            size: 14,
-            color: effectiveTextColor,
-          ),
+          Icon(icon, size: 14, color: effectiveTextColor),
           AppSpacing.horizontalXxs,
         ],
         Text(
@@ -175,7 +168,7 @@ class AppBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: effectiveBgColor,
         borderRadius: borderRadius,
-        border: border != null ? Border.fromBorderSide(border!) : null,
+        border: effectiveBorder,
       ),
       child: badgeContent,
     );

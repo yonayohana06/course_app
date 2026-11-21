@@ -342,9 +342,9 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
                 child: SingleChildScrollView(
                   child: Card(
                     clipBehavior: Clip.antiAlias,
-                    shape: const RoundedRectangleBorder(
+                    shape: RoundedRectangleBorder(
                       borderRadius: AppRadius.borderLg,
-                      side: BorderSide(color: AppColors.borderLight),
+                      side: BorderSide(color: context.borderColor),
                     ),
                     elevation: 0,
                     child: Column(
@@ -539,7 +539,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
         ),
 
         AppSpacing.verticalLg,
-        const Divider(color: AppColors.borderLight),
+        Divider(color: context.borderColor),
         AppSpacing.verticalMd,
 
         // Summary

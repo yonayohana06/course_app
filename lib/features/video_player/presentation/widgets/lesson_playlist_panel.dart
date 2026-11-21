@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/design_system/design_system.dart';
 import '../../../course/domain/entities/lesson.dart';
 import '../../../download/presentation/widgets/download_status_badge.dart';
@@ -29,8 +30,8 @@ class LessonPlaylistPanel extends StatelessWidget {
             child: Container(
               width: 40,
               height: 4,
-              decoration: const BoxDecoration(
-                color: AppColors.borderLight,
+              decoration: BoxDecoration(
+                color: context.borderColor,
                 borderRadius: AppRadius.borderXs,
               ),
             ),
@@ -55,32 +56,27 @@ class LessonPlaylistPanel extends StatelessWidget {
                 ),
               ),
               AppSpacing.horizontalSm,
-              Text(
-                '${lessons.length} video',
-                style: AppTypography.labelSmall,
-              ),
+              Text('${lessons.length} video', style: AppTypography.labelSmall),
             ],
           ),
         ),
-        const Divider(height: 1, color: AppColors.borderLight),
+        Divider(height: 1, color: context.borderColor),
         if (isBottomSheet)
-          Flexible(
-            child: _buildLessonList(context, isScrollable: true),
-          )
+          Flexible(child: _buildLessonList(context, isScrollable: true))
         else
           _buildLessonList(context, isScrollable: false),
       ],
     );
 
     return Material(
-      color: Colors.white,
+      color: context.cardColor,
       clipBehavior: Clip.antiAlias,
       borderRadius: isBottomSheet ? AppRadius.borderTopXl : null,
       shape: isBottomSheet
           ? null
-          : const RoundedRectangleBorder(
+          : RoundedRectangleBorder(
               borderRadius: AppRadius.borderLg,
-              side: BorderSide(color: AppColors.borderLight),
+              side: BorderSide(color: context.borderColor),
             ),
       child: panelContent,
     );
@@ -92,11 +88,8 @@ class LessonPlaylistPanel extends StatelessWidget {
       physics: isScrollable ? null : const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       itemCount: lessons.length,
-      separatorBuilder: (context, index) => const Divider(
-        height: 1,
-        indent: 60,
-        color: AppColors.borderLight,
-      ),
+      separatorBuilder: (context, index) =>
+          Divider(height: 1, indent: 60, color: context.borderColor),
       itemBuilder: (context, index) {
         final lesson = lessons[index];
         final isActive = lesson.id == activeLessonId;
@@ -136,16 +129,13 @@ class LessonPlaylistPanel extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: AppTypography.titleSmall.copyWith(
               fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive ? AppColors.primary : AppColors.textPrimaryLight,
+              color: isActive ? AppColors.primary : context.textPrimaryColor,
             ),
           ),
           subtitle: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                lesson.duration,
-                style: AppTypography.labelSmall,
-              ),
+              Text(lesson.duration, style: AppTypography.labelSmall),
               if (isActive) ...[
                 AppSpacing.horizontalXs,
                 Container(

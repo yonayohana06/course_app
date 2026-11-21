@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/course.dart';
@@ -12,10 +13,7 @@ import '../widgets/error_state_view.dart';
 class CourseDetailScreen extends ConsumerWidget {
   final String courseId;
 
-  const CourseDetailScreen({
-    super.key,
-    required this.courseId,
-  });
+  const CourseDetailScreen({super.key, required this.courseId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,9 +39,8 @@ class CourseDetailScreen extends ConsumerWidget {
       body: SafeArea(
         top: false,
         child: courseAsync.when(
-          loading: () => const AppLoadingIndicator(
-            message: 'Memuat detail kursus...',
-          ),
+          loading: () =>
+              const AppLoadingIndicator(message: 'Memuat detail kursus...'),
           error: (err, _) {
             final message = err is Failure
                 ? err.message
@@ -73,9 +70,7 @@ class CourseDetailScreen extends ConsumerWidget {
         constraints: const BoxConstraints(maxWidth: 800),
         child: CustomScrollView(
           slivers: [
-            SliverToBoxAdapter(
-              child: CourseHeader(course: course),
-            ),
+            SliverToBoxAdapter(child: CourseHeader(course: course)),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -107,22 +102,17 @@ class CourseDetailScreen extends ConsumerWidget {
               ),
             ),
             SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final lesson = course.lessons[index];
-                  return LessonListTile(
-                    lesson: lesson,
-                    onTap: () {
-                      context.go('/courses/$courseId/lessons/${lesson.id}');
-                    },
-                  );
-                },
-                childCount: course.lessons.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final lesson = course.lessons[index];
+                return LessonListTile(
+                  lesson: lesson,
+                  onTap: () {
+                    context.go('/courses/$courseId/lessons/${lesson.id}');
+                  },
+                );
+              }, childCount: course.lessons.length),
             ),
-            const SliverToBoxAdapter(
-              child: AppSpacing.verticalXxl,
-            ),
+            const SliverToBoxAdapter(child: AppSpacing.verticalXxl),
           ],
         ),
       ),
@@ -164,9 +154,9 @@ class CourseDetailScreen extends ConsumerWidget {
                 child: SingleChildScrollView(
                   child: Card(
                     clipBehavior: Clip.antiAlias,
-                    shape: const RoundedRectangleBorder(
+                    shape: RoundedRectangleBorder(
                       borderRadius: AppRadius.borderLg,
-                      side: BorderSide(color: AppColors.borderLight),
+                      side: BorderSide(color: context.borderColor),
                     ),
                     elevation: 0,
                     child: CourseHeader(course: course),
@@ -182,9 +172,9 @@ class CourseDetailScreen extends ConsumerWidget {
                 child: SingleChildScrollView(
                   child: Card(
                     clipBehavior: Clip.antiAlias,
-                    shape: const RoundedRectangleBorder(
+                    shape: RoundedRectangleBorder(
                       borderRadius: AppRadius.borderLg,
-                      side: BorderSide(color: AppColors.borderLight),
+                      side: BorderSide(color: context.borderColor),
                     ),
                     elevation: 0,
                     child: Column(
@@ -214,7 +204,7 @@ class CourseDetailScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        const Divider(height: 1, color: AppColors.borderLight),
+                        Divider(height: 1, color: context.borderColor),
                         ListView.separated(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
@@ -222,11 +212,11 @@ class CourseDetailScreen extends ConsumerWidget {
                             vertical: AppSpacing.sm,
                           ),
                           itemCount: course.lessons.length,
-                          separatorBuilder: (context, index) => const Divider(
+                          separatorBuilder: (context, index) => Divider(
                             height: 1,
                             indent: 16,
                             endIndent: 16,
-                            color: AppColors.borderLight,
+                            color: context.borderColor,
                           ),
                           itemBuilder: (context, index) {
                             final lesson = course.lessons[index];
@@ -234,7 +224,8 @@ class CourseDetailScreen extends ConsumerWidget {
                               lesson: lesson,
                               onTap: () {
                                 context.go(
-                                    '/courses/$courseId/lessons/${lesson.id}');
+                                  '/courses/$courseId/lessons/${lesson.id}',
+                                );
                               },
                             );
                           },

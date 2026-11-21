@@ -20,6 +20,8 @@ class CourseApp extends ConsumerWidget {
       title: 'Course App - E-Learning',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
       routerConfig: router,
     );
   }

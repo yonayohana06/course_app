@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../tokens/app_colors.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
+import '../extensions/theme_extensions.dart';
 import 'app_button.dart';
 
 class AppErrorState extends StatelessWidget {
@@ -35,11 +37,7 @@ class AppErrorState extends StatelessWidget {
                 color: AppColors.error.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                size: 48,
-                color: AppColors.error,
-              ),
+              child: Icon(icon, size: 48, color: AppColors.error),
             ),
             AppSpacing.verticalLg,
             Text(
@@ -51,7 +49,9 @@ class AppErrorState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: AppTypography.bodyMedium,
+              style: AppTypography.bodyMedium.copyWith(
+                color: context.textSecondaryColor,
+              ),
             ),
             if (onRetry != null) ...[
               AppSpacing.verticalXl,

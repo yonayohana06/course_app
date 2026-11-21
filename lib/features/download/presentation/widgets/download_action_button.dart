@@ -143,7 +143,9 @@ class DownloadActionButton extends ConsumerWidget {
                 ),
               ],
             ),
-            backgroundColor: AppColors.textPrimaryLight,
+            backgroundColor: context.isDarkMode
+                ? AppColors.surfaceDark
+                : AppColors.textPrimaryLight,
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 3),
           ),
