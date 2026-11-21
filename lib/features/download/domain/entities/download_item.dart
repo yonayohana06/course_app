@@ -9,6 +9,7 @@ enum DownloadStatus {
 class DownloadItem {
   final String lessonId;
   final String courseId;
+  final String? courseTitle;
   final String title;
   final String videoUrl;
   final String? localPath;
@@ -21,6 +22,7 @@ class DownloadItem {
   const DownloadItem({
     required this.lessonId,
     required this.courseId,
+    this.courseTitle,
     required this.title,
     required this.videoUrl,
     this.localPath,
@@ -39,6 +41,7 @@ class DownloadItem {
   DownloadItem copyWith({
     String? lessonId,
     String? courseId,
+    String? courseTitle,
     String? title,
     String? videoUrl,
     String? localPath,
@@ -51,6 +54,7 @@ class DownloadItem {
     return DownloadItem(
       lessonId: lessonId ?? this.lessonId,
       courseId: courseId ?? this.courseId,
+      courseTitle: courseTitle ?? this.courseTitle,
       title: title ?? this.title,
       videoUrl: videoUrl ?? this.videoUrl,
       localPath: localPath ?? this.localPath,
@@ -66,6 +70,7 @@ class DownloadItem {
     return {
       'lesson_id': lessonId,
       'course_id': courseId,
+      'course_title': courseTitle,
       'title': title,
       'video_url': videoUrl,
       'local_path': localPath,
@@ -81,6 +86,7 @@ class DownloadItem {
     return DownloadItem(
       lessonId: json['lesson_id'] as String? ?? '',
       courseId: json['course_id'] as String? ?? '',
+      courseTitle: json['course_title'] as String?,
       title: json['title'] as String? ?? '',
       videoUrl: json['video_url'] as String? ?? '',
       localPath: json['local_path'] as String?,
@@ -102,6 +108,7 @@ class DownloadItem {
           runtimeType == other.runtimeType &&
           lessonId == other.lessonId &&
           courseId == other.courseId &&
+          courseTitle == other.courseTitle &&
           title == other.title &&
           videoUrl == other.videoUrl &&
           localPath == other.localPath &&
@@ -115,6 +122,7 @@ class DownloadItem {
   int get hashCode =>
       lessonId.hashCode ^
       courseId.hashCode ^
+      courseTitle.hashCode ^
       title.hashCode ^
       videoUrl.hashCode ^
       localPath.hashCode ^

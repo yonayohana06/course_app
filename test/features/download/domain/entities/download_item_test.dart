@@ -34,6 +34,7 @@ void main() {
       const original = DownloadItem(
         lessonId: 'l2',
         courseId: 'c1',
+        courseTitle: 'Kursus Flutter',
         title: 'Materi 2',
         videoUrl: 'https://example.com/v2.mp4',
         localPath: '/storage/v2.mp4',

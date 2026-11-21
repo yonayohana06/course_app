@@ -8,6 +8,7 @@ import 'package:course_app/features/course/domain/repositories/course_repository
 import 'package:course_app/features/course/data/repositories/course_repository_impl.dart';
 import 'package:course_app/features/course/presentation/screens/course_list_screen.dart';
 import 'package:course_app/features/course/presentation/screens/course_detail_screen.dart';
+import 'package:course_app/features/download/presentation/screens/download_list_screen.dart';
 import 'package:course_app/features/video_player/presentation/screens/lesson_player_screen.dart';
 import 'package:course_app/routing/app_router.dart';
 import 'package:course_app/main.dart';
@@ -112,6 +113,28 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.byType(LessonPlayerScreen), findsOneWidget);
+    });
+
+    testWidgets('navigating to /downloads renders DownloadListScreen',
+        (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            courseRepositoryProvider.overrideWithValue(mockRepository),
+          ],
+          child: const CourseApp(),
+        ),
+      );
+      await tester.pump();
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(CourseApp)),
+      );
+      container.read(routerProvider).go('/downloads');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byType(DownloadListScreen), findsOneWidget);
     });
   });
 }

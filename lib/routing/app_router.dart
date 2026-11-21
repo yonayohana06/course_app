@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../features/course/presentation/screens/course_list_screen.dart';
 import '../features/course/presentation/screens/course_detail_screen.dart';
+import '../features/download/presentation/screens/download_list_screen.dart';
 import '../features/video_player/presentation/screens/lesson_player_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -12,6 +13,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/',
         redirect: (context, state) => '/courses',
+      ),
+      GoRoute(
+        path: '/downloads',
+        name: 'downloads',
+        builder: (context, state) => const DownloadListScreen(),
       ),
       GoRoute(
         path: '/courses',

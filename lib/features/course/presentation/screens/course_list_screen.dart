@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/error/failure.dart';
+import '../../../download/presentation/controllers/download_controller.dart';
 import '../controllers/course_list_controller.dart';
 import '../widgets/course_card.dart';
 import '../widgets/empty_state_view.dart';
@@ -57,6 +58,27 @@ class _CourseListScreenState extends ConsumerState<CourseListScreen> {
           ],
         ),
         actions: [
+          Consumer(
+            builder: (context, ref, child) {
+              final activeDownloadsCount =
+                  ref.watch(activeDownloadsProvider).length;
+              const iconWidget = Icon(Icons.file_download_outlined);
+
+              return IconButton(
+                icon: activeDownloadsCount > 0
+                    ? Badge(
+                        label: Text('$activeDownloadsCount'),
+                        backgroundColor: AppColors.primary,
+                        child: iconWidget,
+                      )
+                    : iconWidget,
+                tooltip: 'Video Offline',
+                onPressed: () {
+                  context.push('/downloads');
+                },
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
             tooltip: 'Muat Ulang',

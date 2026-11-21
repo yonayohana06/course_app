@@ -8,9 +8,13 @@ import 'package:course_app/features/course/domain/entities/instructor.dart';
 import 'package:course_app/features/course/domain/entities/lesson.dart';
 import 'package:course_app/features/course/domain/repositories/course_repository.dart';
 import 'package:course_app/features/course/data/repositories/course_repository_impl.dart';
+import 'package:course_app/features/download/domain/entities/download_item.dart';
+import 'package:course_app/features/download/domain/repositories/download_repository.dart';
+import 'package:course_app/features/download/data/repositories/download_repository_impl.dart';
 import 'package:course_app/features/course/presentation/screens/course_list_screen.dart';
 
 class MockCourseRepository extends Mock implements CourseRepository {}
+class MockDownloadRepository extends Mock implements DownloadRepository {}
 
 void main() {
   late MockCourseRepository mockRepository;
@@ -110,6 +114,53 @@ void main() {
 
       expect(find.text('Flutter Advanced'), findsOneWidget);
       verify(() => mockRepository.getCourses()).called(greaterThanOrEqualTo(2));
+    });
+
+    testWidgets('AppBar contains offline videos action button without badge when no active downloads',
+        (tester) async {
+      when(() => mockRepository.getCourses())
+          .thenAnswer((_) async => [dummyCourse]);
+
+      await tester.pumpWidget(createWidgetUnderTest(mockRepository));
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Video Offline'), findsOneWidget);
+      expect(find.byType(Badge), findsNothing);
+    });
+
+    testWidgets('AppBar displays badge when there is an active download',
+        (tester) async {
+      final mockDownloadRepo = MockDownloadRepository();
+      const downloadingItem = DownloadItem(
+        lessonId: 'l1',
+        courseId: 'c1',
+        title: 'Materi 1',
+        videoUrl: 'https://example.com/v.mp4',
+        status: DownloadStatus.downloading,
+        progress: 0.3,
+      );
+
+      when(() => mockRepository.getCourses())
+          .thenAnswer((_) async => [dummyCourse]);
+      when(() => mockDownloadRepo.getAllDownloads())
+          .thenAnswer((_) async => [downloadingItem]);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            courseRepositoryProvider.overrideWithValue(mockRepository),
+            downloadRepositoryProvider.overrideWithValue(mockDownloadRepo),
+          ],
+          child: const MaterialApp(
+            home: CourseListScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Video Offline'), findsOneWidget);
+      expect(find.byType(Badge), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
     });
   });
 }
