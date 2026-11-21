@@ -42,7 +42,7 @@ void main() {
       );
     }
 
-    testWidgets('renders download icon when not downloaded and tapping starts download', (tester) async {
+    testWidgets('renders download action when not downloaded and tapping starts download', (tester) async {
       when(() => mockRepo.getAllDownloads()).thenAnswer((_) async => []);
       when(() => mockRepo.startDownload(dummyLesson)).thenAnswer((_) async {});
       when(() => mockRepo.watchDownload('l1')).thenAnswer((_) => const Stream.empty());
@@ -50,9 +50,10 @@ void main() {
       await tester.pumpWidget(createWidgetUnderTest(const DownloadActionButton(lesson: dummyLesson)));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.download_for_offline_outlined), findsOneWidget);
+      // Best Practice: Verify by user-facing Tooltip rather than fragile icon glyph
+      expect(find.byTooltip('Unduh video untuk ditonton offline'), findsOneWidget);
 
-      await tester.tap(find.byType(DownloadActionButton));
+      await tester.tap(find.byTooltip('Unduh video untuk ditonton offline'));
       await tester.pump();
 
       verify(() => mockRepo.startDownload(dummyLesson)).called(1);
@@ -76,9 +77,10 @@ void main() {
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.text('45%'), findsOneWidget);
+      expect(find.byTooltip('Mengunduh (45%). Ketuk untuk membatalkan.'), findsOneWidget);
     });
 
-    testWidgets('renders checkmark when completed and allows deletion', (tester) async {
+    testWidgets('renders completed state and allows deletion with confirmation dialog', (tester) async {
       const completedItem = DownloadItem(
         lessonId: 'l1',
         courseId: 'c1',
@@ -95,10 +97,11 @@ void main() {
       await tester.pumpWidget(createWidgetUnderTest(const DownloadActionButton(lesson: dummyLesson)));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      // Best Practice: Verify by user-facing Tooltip
+      expect(find.byTooltip('Tersimpan Offline. Ketuk untuk opsi.'), findsOneWidget);
 
       // Tap to open options
-      await tester.tap(find.byType(DownloadActionButton));
+      await tester.tap(find.byTooltip('Tersimpan Offline. Ketuk untuk opsi.'));
       await tester.pumpAndSettle();
 
       expect(find.text('Hapus Unduhan'), findsOneWidget);
@@ -112,7 +115,9 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => mockRepo.deleteDownloadedVideo('l1')).called(1);
-      expect(find.byIcon(Icons.download_for_offline_outlined), findsOneWidget);
+
+      // Best Practice: Verify state reset by Tooltip and success notification
+      expect(find.byTooltip('Unduh video untuk ditonton offline'), findsOneWidget);
       expect(find.text('Video "Lesson 1" berhasil dihapus dari perangkat.'), findsOneWidget);
     });
   });

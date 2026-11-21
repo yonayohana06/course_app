@@ -14,6 +14,7 @@ export 'tokens/app_typography.dart';
 // Components
 export 'components/app_badge.dart';
 export 'components/app_button.dart';
+export 'components/app_dialog.dart';
 export 'components/app_empty_state.dart';
 export 'components/app_error_state.dart';
 export 'components/app_loading_indicator.dart';

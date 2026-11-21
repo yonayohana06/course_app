@@ -107,36 +107,18 @@ class DownloadActionButton extends ConsumerWidget {
   }
 
   Future<void> _showDeleteDialog(BuildContext context, WidgetRef ref) async {
-    final bool? confirmed = await showDialog<bool>(
+    final bool confirmed = await AppDialog.confirm(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
-        icon: const Icon(
-          Icons.delete_forever_rounded,
-          color: AppColors.error,
-          size: 40,
-        ),
-        title: const Text('Hapus Video Offline?'),
-        content: Text(
+      title: 'Hapus Video Offline?',
+      message:
           'Video "${lesson.title}" akan dihapus dari penyimpanan perangkat Anda. Anda perlu mengunduhnya kembali jika ingin menonton secara offline.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.of(dialogCtx).pop(true),
-            child: const Text('Ya, Hapus'),
-          ),
-        ],
-      ),
+      confirmLabel: 'Ya, Hapus',
+      cancelLabel: 'Batal',
+      isDestructive: true,
+      type: AppDialogType.error,
     );
 
-    if (confirmed == true) {
+    if (confirmed) {
       await ref
           .read(downloadListControllerProvider.notifier)
           .deleteDownload(lesson.id);
@@ -168,34 +150,25 @@ class DownloadActionButton extends ConsumerWidget {
     }
   }
 
-  void _showCancelConfirmation(BuildContext context, WidgetRef ref) {
-    showDialog<void>(
+  Future<void> _showCancelConfirmation(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final bool confirmed = await AppDialog.confirm(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Batalkan Unduhan?'),
-        content: Text(
-          'Apakah Anda ingin membatalkan unduhan "${lesson.title}"?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Lanjutkan Unduh'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              ref
-                  .read(downloadListControllerProvider.notifier)
-                  .cancelDownload(lesson.id);
-            },
-            child: const Text(
-              'Ya, Batalkan',
-              style: TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
+      title: 'Batalkan Unduhan?',
+      message: 'Apakah Anda ingin membatalkan unduhan "${lesson.title}"?',
+      confirmLabel: 'Ya, Batalkan',
+      cancelLabel: 'Lanjutkan Unduh',
+      isDestructive: true,
+      type: AppDialogType.warning,
     );
+
+    if (confirmed) {
+      await ref
+          .read(downloadListControllerProvider.notifier)
+          .cancelDownload(lesson.id);
+    }
   }
 
   @override
@@ -210,6 +183,7 @@ class DownloadActionButton extends ConsumerWidget {
         return Tooltip(
           message: 'Mengunduh ($percentage%). Ketuk untuk membatalkan.',
           child: InkWell(
+            key: ValueKey('download_btn_downloading_${lesson.id}'),
             borderRadius: BorderRadius.circular(AppRadius.full),
             onTap: () => _showCancelConfirmation(context, ref),
             child: Padding(
@@ -247,6 +221,7 @@ class DownloadActionButton extends ConsumerWidget {
         return Tooltip(
           message: 'Tersimpan Offline. Ketuk untuk opsi.',
           child: IconButton(
+            key: ValueKey('download_btn_completed_${lesson.id}'),
             icon: const Icon(
               Icons.download_done_rounded,
               color: AppColors.secondary,
@@ -261,6 +236,7 @@ class DownloadActionButton extends ConsumerWidget {
           message:
               'Unduhan gagal: ${downloadItem?.errorMessage ?? ""}. Ketuk untuk mengulang.',
           child: IconButton(
+            key: ValueKey('download_btn_failed_${lesson.id}'),
             icon: const Icon(Icons.refresh_rounded, color: AppColors.error),
             onPressed: () => ref
                 .read(downloadListControllerProvider.notifier)
@@ -273,6 +249,7 @@ class DownloadActionButton extends ConsumerWidget {
         return Tooltip(
           message: 'Unduh video untuk ditonton offline',
           child: IconButton(
+            key: ValueKey('download_btn_not_downloaded_${lesson.id}'),
             icon: const Icon(Icons.file_download_outlined),
             onPressed: () => ref
                 .read(downloadListControllerProvider.notifier)
