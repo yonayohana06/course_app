@@ -13,6 +13,7 @@ import '../../../course/presentation/widgets/error_state_view.dart';
 import '../../../download/presentation/controllers/download_controller.dart';
 import '../../../download/presentation/widgets/download_action_button.dart';
 import '../../domain/entities/player_state.dart';
+import '../../../../routing/app_routes.dart';
 import '../controllers/lesson_player_controller.dart';
 import '../widgets/lesson_playlist_panel.dart';
 import '../widgets/lesson_playlist_sheet.dart';
@@ -131,7 +132,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
   }
 
   void _navigateToLesson(String lessonId) {
-    context.go('/courses/${widget.courseId}/lessons/$lessonId');
+    context.go(AppRoutes.lessonPlayer(widget.courseId, lessonId));
   }
 
   @override
@@ -193,7 +194,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
             if (context.canPop()) {
               context.pop();
             } else {
-              context.go('/courses/${widget.courseId}');
+              context.go(AppRoutes.courseDetail(widget.courseId));
             }
           },
         ),

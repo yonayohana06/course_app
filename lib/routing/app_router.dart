@@ -1,40 +1,42 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../features/course/presentation/screens/course_list_screen.dart';
 import '../features/course/presentation/screens/course_detail_screen.dart';
 import '../features/download/presentation/screens/download_list_screen.dart';
 import '../features/video_player/presentation/screens/lesson_player_screen.dart';
+import 'app_routes.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: '/courses',
+    initialLocation: AppRoutes.courses,
     routes: [
       GoRoute(
-        path: '/',
-        redirect: (context, state) => '/courses',
+        path: AppRoutes.root,
+        redirect: (context, state) => AppRoutes.courses,
       ),
       GoRoute(
-        path: '/downloads',
-        name: 'downloads',
+        path: AppRoutes.downloads,
+        name: AppRoutes.downloadsName,
         builder: (context, state) => const DownloadListScreen(),
       ),
       GoRoute(
-        path: '/courses',
-        name: 'courses',
+        path: AppRoutes.courses,
+        name: AppRoutes.coursesName,
         builder: (context, state) => const CourseListScreen(),
         routes: [
           GoRoute(
-            path: ':courseId',
-            name: 'course_detail',
+            path: AppRoutes.courseDetailPattern,
+            name: AppRoutes.courseDetailName,
             builder: (context, state) {
               final courseId = state.pathParameters['courseId'] ?? '';
               return CourseDetailScreen(courseId: courseId);
             },
             routes: [
               GoRoute(
-                path: 'lessons/:lessonId',
-                name: 'lesson_player',
+                path: AppRoutes.lessonPlayerPattern,
+                name: AppRoutes.lessonPlayerName,
                 builder: (context, state) {
                   final courseId = state.pathParameters['courseId'] ?? '';
                   final lessonId = state.pathParameters['lessonId'] ?? '';

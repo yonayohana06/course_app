@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system/design_system.dart';
+import '../../../../routing/app_routes.dart';
 import '../../../course/domain/entities/course.dart';
 import '../../../course/presentation/controllers/course_list_controller.dart';
 import '../../domain/entities/download_item.dart';
@@ -129,7 +130,7 @@ class DownloadListScreen extends ConsumerWidget {
                   if (context.canPop()) {
                     context.pop();
                   } else {
-                    context.go('/courses');
+                    context.go(AppRoutes.courses);
                   }
                 },
               )
@@ -310,7 +311,10 @@ class DownloadListScreen extends ConsumerWidget {
                                         : null),
                                 onTap: () {
                                   context.push(
-                                    '/courses/${item.courseId}/lessons/${item.lessonId}',
+                                    AppRoutes.lessonPlayer(
+                                      item.courseId,
+                                      item.lessonId,
+                                    ),
                                   );
                                 },
                                 onDelete: () =>
@@ -342,7 +346,10 @@ class DownloadListScreen extends ConsumerWidget {
                                         : null),
                                 onTap: () {
                                   context.push(
-                                    '/courses/${item.courseId}/lessons/${item.lessonId}',
+                                    AppRoutes.lessonPlayer(
+                                      item.courseId,
+                                      item.lessonId,
+                                    ),
                                   );
                                 },
                                 onDelete: () =>

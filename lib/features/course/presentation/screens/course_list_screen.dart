@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/error/failure.dart';
+import '../../../../routing/app_routes.dart';
 import '../../../download/presentation/controllers/download_controller.dart';
 import '../controllers/course_list_controller.dart';
 import '../widgets/course_card.dart';
@@ -73,7 +74,7 @@ class _CourseListScreenState extends ConsumerState<CourseListScreen> {
                     : iconWidget,
                 tooltip: 'Video Offline',
                 onPressed: () {
-                  context.push('/downloads');
+                  context.push(AppRoutes.downloads);
                 },
               );
             },
@@ -216,7 +217,9 @@ class _CourseListScreenState extends ConsumerState<CourseListScreen> {
                                       return CourseCard(
                                         course: course,
                                         onTap: () {
-                                          context.go('/courses/${course.id}');
+                                          context.go(
+                                            AppRoutes.courseDetail(course.id),
+                                          );
                                         },
                                       );
                                     },
@@ -242,7 +245,9 @@ class _CourseListScreenState extends ConsumerState<CourseListScreen> {
                                       return CourseCard(
                                         course: course,
                                         onTap: () {
-                                          context.go('/courses/${course.id}');
+                                          context.go(
+                                            AppRoutes.courseDetail(course.id),
+                                          );
                                         },
                                       );
                                     },

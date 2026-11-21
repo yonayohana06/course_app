@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/error/failure.dart';
+import '../../../../routing/app_routes.dart';
 import '../../domain/entities/course.dart';
 import '../controllers/course_detail_controller.dart';
 import '../widgets/course_header.dart';
@@ -31,7 +32,7 @@ class CourseDetailScreen extends ConsumerWidget {
             if (context.canPop()) {
               context.pop();
             } else {
-              context.go('/courses');
+              context.go(AppRoutes.courses);
             }
           },
         ),
@@ -107,7 +108,7 @@ class CourseDetailScreen extends ConsumerWidget {
                 return LessonListTile(
                   lesson: lesson,
                   onTap: () {
-                    context.go('/courses/$courseId/lessons/${lesson.id}');
+                    context.go(AppRoutes.lessonPlayer(courseId, lesson.id));
                   },
                 );
               }, childCount: course.lessons.length),
@@ -224,7 +225,7 @@ class CourseDetailScreen extends ConsumerWidget {
                               lesson: lesson,
                               onTap: () {
                                 context.go(
-                                  '/courses/$courseId/lessons/${lesson.id}',
+                                  AppRoutes.lessonPlayer(courseId, lesson.id),
                                 );
                               },
                             );

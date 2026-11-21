@@ -11,6 +11,7 @@ import 'package:course_app/features/course/presentation/screens/course_detail_sc
 import 'package:course_app/features/download/presentation/screens/download_list_screen.dart';
 import 'package:course_app/features/video_player/presentation/screens/lesson_player_screen.dart';
 import 'package:course_app/routing/app_router.dart';
+import 'package:course_app/routing/app_routes.dart';
 import 'package:course_app/main.dart';
 
 class MockCourseRepository extends Mock implements CourseRepository {}
@@ -55,24 +56,27 @@ void main() {
   });
 
   group('AppRouter', () {
-    testWidgets('initial route redirects to /courses and renders CourseListScreen',
-        (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            courseRepositoryProvider.overrideWithValue(mockRepository),
-          ],
-          child: const CourseApp(),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+    testWidgets(
+      'initial route redirects to /courses and renders CourseListScreen',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              courseRepositoryProvider.overrideWithValue(mockRepository),
+            ],
+            child: const CourseApp(),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.byType(CourseListScreen), findsOneWidget);
-    });
+        expect(find.byType(CourseListScreen), findsOneWidget);
+      },
+    );
 
-    testWidgets('navigating to /courses/c1 renders CourseDetailScreen',
-        (tester) async {
+    testWidgets('navigating to /courses/c1 renders CourseDetailScreen', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -86,15 +90,40 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(CourseApp)),
       );
-      container.read(routerProvider).go('/courses/c1');
+      container.read(routerProvider).go(AppRoutes.courseDetail('c1'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.byType(CourseDetailScreen), findsOneWidget);
     });
 
-    testWidgets('navigating to /courses/c1/lessons/l1 renders LessonPlayerScreen',
-        (tester) async {
+    testWidgets(
+      'navigating to /courses/c1/lessons/l1 renders LessonPlayerScreen',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              courseRepositoryProvider.overrideWithValue(mockRepository),
+            ],
+            child: const CourseApp(),
+          ),
+        );
+        await tester.pump();
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(CourseApp)),
+        );
+        container.read(routerProvider).go(AppRoutes.lessonPlayer('c1', 'l1'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(find.byType(LessonPlayerScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets('navigating to /downloads renders DownloadListScreen', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -108,29 +137,7 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(CourseApp)),
       );
-      container.read(routerProvider).go('/courses/c1/lessons/l1');
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(find.byType(LessonPlayerScreen), findsOneWidget);
-    });
-
-    testWidgets('navigating to /downloads renders DownloadListScreen',
-        (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            courseRepositoryProvider.overrideWithValue(mockRepository),
-          ],
-          child: const CourseApp(),
-        ),
-      );
-      await tester.pump();
-
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(CourseApp)),
-      );
-      container.read(routerProvider).go('/downloads');
+      container.read(routerProvider).go(AppRoutes.downloads);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
