@@ -1,9 +1,11 @@
 import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 import 'package:chewie/chewie.dart';
+
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/error/failure.dart';
 import '../../../course/domain/entities/lesson.dart';
@@ -57,7 +59,8 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
 
   Future<void> _initializePlayer(String videoUrl, {String? localPath}) async {
     final identifier = localPath ?? videoUrl;
-    if (_currentLoadedVideoUrl == identifier && _videoPlayerController != null) {
+    if (_currentLoadedVideoUrl == identifier &&
+        _videoPlayerController != null) {
       return;
     }
     _disposeControllers();
@@ -75,7 +78,8 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
       final controller = hasLocalFile
           ? VideoPlayerController.file(File(localPath))
           : VideoPlayerController.networkUrl(
-              Uri.parse(Uri.encodeFull(videoUrl.trim())));
+              Uri.parse(Uri.encodeFull(videoUrl.trim())),
+            );
       await controller.initialize();
 
       if (!mounted) {
@@ -121,8 +125,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
       if (!mounted) return;
       setState(() {
         _isInitializingVideo = false;
-        _videoError =
-            'Gagal memuat video stream: Terjadi kendala koneksi atau URL tidak valid.';
+        _videoError = 'Gagal memuat video stream: Terjadi kendala koneksi atau URL tidak valid.';
       });
     }
   }
@@ -138,9 +141,12 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
       lessonId: widget.lessonId,
     );
     final lessonAsync = ref.watch(lessonDetailProvider(param));
-    final downloadItem = ref.watch(lessonDownloadStateProvider(widget.lessonId));
-    final String? localPath =
-        downloadItem?.isCompleted == true ? downloadItem?.localPath : null;
+    final downloadItem = ref.watch(
+      lessonDownloadStateProvider(widget.lessonId),
+    );
+    final String? localPath = downloadItem?.isCompleted == true
+        ? downloadItem?.localPath
+        : null;
 
     // Listen to changes in lesson state to trigger video player initialization cleanly
     ref.listen(lessonDetailProvider(param), (previous, next) {
@@ -219,9 +225,8 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
         right: true,
         bottom: true,
         child: lessonAsync.when(
-          loading: () => const AppLoadingIndicator(
-            message: 'Memuat data materi...',
-          ),
+          loading: () =>
+              const AppLoadingIndicator(message: 'Memuat data materi...'),
           error: (err, _) {
             final message = err is Failure
                 ? err.message
@@ -251,10 +256,18 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
             }
 
             if (useSplitView) {
-              return _buildWideLayout(lesson, playerState, localPath: localPath);
+              return _buildWideLayout(
+                lesson,
+                playerState,
+                localPath: localPath,
+              );
             }
 
-            return _buildCompactLayout(lesson, playerState, localPath: localPath);
+            return _buildCompactLayout(
+              lesson,
+              playerState,
+              localPath: localPath,
+            );
           },
         ),
       ),
@@ -413,27 +426,20 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
                 ),
               )
             : _isInitializingVideo || _chewieController == null
-                ? const Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CircularProgressIndicator(
-                          color: Colors.white,
-                        ),
-                        AppSpacing.verticalMd,
-                        Text(
-                          'Menyiapkan pemutar video...',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
+            ? const Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircularProgressIndicator(color: Colors.white),
+                    AppSpacing.verticalMd,
+                    Text(
+                      'Menyiapkan pemutar video...',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
                     ),
-                  )
-                : Chewie(
-                    controller: _chewieController!,
-                  ),
+                  ],
+                ),
+              )
+            : Chewie(controller: _chewieController!),
       ),
     );
   }
@@ -462,10 +468,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
               color: AppColors.textSecondaryLight,
             ),
             AppSpacing.horizontalXxs,
-            Text(
-              lesson.duration,
-              style: AppTypography.labelSmall,
-            ),
+            Text(lesson.duration, style: AppTypography.labelSmall),
             if (_isOfflinePlayback) ...[
               AppSpacing.horizontalXs,
               Container(
@@ -477,8 +480,11 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.offline_pin_rounded,
-                        size: 12, color: AppColors.success),
+                    Icon(
+                      Icons.offline_pin_rounded,
+                      size: 12,
+                      color: AppColors.success,
+                    ),
                     SizedBox(width: 3),
                     Text(
                       'Offline',
@@ -537,10 +543,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
         AppSpacing.verticalMd,
 
         // Summary
-        const Text(
-          'Ringkasan Materi',
-          style: AppTypography.heading3,
-        ),
+        const Text('Ringkasan Materi', style: AppTypography.heading3),
         AppSpacing.verticalSm,
         Text(
           lesson.summary,
