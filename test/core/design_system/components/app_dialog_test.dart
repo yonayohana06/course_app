@@ -179,5 +179,29 @@ void main() {
 
       expect(find.text('Operasi berhasil disimpan!'), findsNothing);
     });
+
+    testWidgets(
+        'renders vertically stacked actions when actionsAxis is Axis.vertical',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AppDialog(
+              title: 'Hapus Akun',
+              message: 'Tindakan ini tidak dapat dibatalkan.',
+              confirmLabel: 'Ya, Hapus Akun',
+              cancelLabel: 'Batal',
+              actionsAxis: Axis.vertical,
+              onConfirm: () {},
+              onCancel: () {},
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Ya, Hapus Akun'), findsOneWidget);
+      expect(find.text('Batal'), findsOneWidget);
+      expect(find.byType(Column), findsWidgets);
+    });
   });
 }

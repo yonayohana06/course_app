@@ -120,5 +120,35 @@ void main() {
       expect(find.byTooltip('Unduh video untuk ditonton offline'), findsOneWidget);
       expect(find.text('Video "Lesson 1" berhasil dihapus dari perangkat.'), findsOneWidget);
     });
+
+    testWidgets('tapping progress indicator shows cancel confirmation dialog with balanced action buttons', (tester) async {
+      const downloadingItem = DownloadItem(
+        lessonId: 'l1',
+        courseId: 'c1',
+        title: 'Lesson 1',
+        videoUrl: 'url',
+        status: DownloadStatus.downloading,
+        progress: 0.5,
+      );
+
+      when(() => mockRepo.getAllDownloads()).thenAnswer((_) async => [downloadingItem]);
+      when(() => mockRepo.cancelDownload('l1')).thenAnswer((_) async {});
+      when(() => mockRepo.watchDownload('l1')).thenAnswer((_) => const Stream.empty());
+
+      await tester.pumpWidget(createWidgetUnderTest(const DownloadActionButton(lesson: dummyLesson)));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Mengunduh (50%). Ketuk untuk membatalkan.'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Batalkan Unduhan?'), findsOneWidget);
+      expect(find.text('Ya, Batalkan'), findsOneWidget);
+      expect(find.text('Lanjutkan'), findsOneWidget);
+
+      await tester.tap(find.text('Ya, Batalkan'));
+      await tester.pumpAndSettle();
+
+      verify(() => mockRepo.cancelDownload('l1')).called(1);
+    });
   });
 }

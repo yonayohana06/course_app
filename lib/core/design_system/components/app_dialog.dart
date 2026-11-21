@@ -26,6 +26,7 @@ class AppDialog extends StatelessWidget {
   final VoidCallback? onCancel;
   final bool isDestructive;
   final AppDialogType type;
+  final Axis actionsAxis;
 
   const AppDialog({
     super.key,
@@ -39,6 +40,7 @@ class AppDialog extends StatelessWidget {
     this.onCancel,
     this.isDestructive = false,
     this.type = AppDialogType.info,
+    this.actionsAxis = Axis.horizontal,
   });
 
   /// Displays an interactive confirmation dialog and returns true if confirmed, false otherwise.
@@ -52,6 +54,7 @@ class AppDialog extends StatelessWidget {
     String cancelLabel = 'Batal',
     bool isDestructive = false,
     AppDialogType type = AppDialogType.info,
+    Axis actionsAxis = Axis.horizontal,
   }) async {
     final result = await showDialog<bool>(
       context: context,
@@ -64,6 +67,7 @@ class AppDialog extends StatelessWidget {
         cancelLabel: cancelLabel,
         isDestructive: isDestructive,
         type: type,
+        actionsAxis: actionsAxis,
         onConfirm: () => Navigator.of(dialogCtx).pop(true),
         onCancel: () => Navigator.of(dialogCtx).pop(false),
       ),
@@ -136,29 +140,72 @@ class AppDialog extends StatelessWidget {
 
   Widget _buildActions(BuildContext context) {
     if (cancelLabel != null) {
-      return Row(
-        children: [
-          Expanded(
-            child: AppButton.outline(
-              label: cancelLabel!,
-              onPressed: onCancel ?? () => Navigator.of(context).pop(false),
-            ),
-          ),
-          AppSpacing.horizontalMd,
-          Expanded(
-            child: isDestructive
+      if (actionsAxis == Axis.vertical) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            isDestructive
                 ? AppButton.danger(
                     label: confirmLabel,
+                    isFullWidth: true,
                     onPressed:
                         onConfirm ?? () => Navigator.of(context).pop(true),
                   )
                 : AppButton(
                     label: confirmLabel,
+                    isFullWidth: true,
                     onPressed:
                         onConfirm ?? () => Navigator.of(context).pop(true),
                   ),
-          ),
-        ],
+            AppSpacing.verticalSm,
+            AppButton.outline(
+              label: cancelLabel!,
+              isFullWidth: true,
+              onPressed: onCancel ?? () => Navigator.of(context).pop(false),
+            ),
+          ],
+        );
+      }
+
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: AppButton.outline(
+                label: cancelLabel!,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.md,
+                ),
+                onPressed: onCancel ?? () => Navigator.of(context).pop(false),
+              ),
+            ),
+            AppSpacing.horizontalMd,
+            Expanded(
+              child: isDestructive
+                  ? AppButton.danger(
+                      label: confirmLabel,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.md,
+                      ),
+                      onPressed:
+                          onConfirm ?? () => Navigator.of(context).pop(true),
+                    )
+                  : AppButton(
+                      label: confirmLabel,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.md,
+                      ),
+                      onPressed:
+                          onConfirm ?? () => Navigator.of(context).pop(true),
+                    ),
+            ),
+          ],
+        ),
       );
     }
 

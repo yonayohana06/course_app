@@ -159,7 +159,7 @@ class DownloadActionButton extends ConsumerWidget {
       title: 'Batalkan Unduhan?',
       message: 'Apakah Anda ingin membatalkan unduhan "${lesson.title}"?',
       confirmLabel: 'Ya, Batalkan',
-      cancelLabel: 'Lanjutkan Unduh',
+      cancelLabel: 'Lanjutkan',
       isDestructive: true,
       type: AppDialogType.warning,
     );

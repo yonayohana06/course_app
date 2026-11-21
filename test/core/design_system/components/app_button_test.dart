@@ -120,5 +120,26 @@ void main() {
       expect(find.byType(TextButton), findsOneWidget);
       expect(find.text('Lihat Semua'), findsOneWidget);
     });
+
+    testWidgets('AppButton accepts custom padding', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AppButton(
+              label: 'Custom Padding',
+              padding: const EdgeInsets.all(30),
+              onPressed: () {},
+            ),
+          ),
+        ),
+      );
+
+      final elevatedButton =
+          tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+      expect(
+        elevatedButton.style?.padding?.resolve({}),
+        const EdgeInsets.all(30),
+      );
+    });
   });
 }

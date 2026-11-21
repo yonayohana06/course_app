@@ -19,6 +19,7 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
   final bool isLoading;
   final bool isFullWidth;
+  final EdgeInsetsGeometry? padding;
 
   const AppButton({
     super.key,
@@ -28,6 +29,7 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.primary,
     this.isLoading = false,
     this.isFullWidth = false,
+    this.padding,
   });
 
   const AppButton.outline({
@@ -37,6 +39,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.isFullWidth = false,
+    this.padding,
   }) : variant = AppButtonVariant.outline;
 
   const AppButton.secondary({
@@ -46,6 +49,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.isFullWidth = false,
+    this.padding,
   }) : variant = AppButtonVariant.secondary;
 
   const AppButton.text({
@@ -55,6 +59,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.isFullWidth = false,
+    this.padding,
   }) : variant = AppButtonVariant.text;
 
   const AppButton.danger({
@@ -64,6 +69,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.isFullWidth = false,
+    this.padding,
   }) : variant = AppButtonVariant.danger;
 
   @override
@@ -94,6 +100,9 @@ class AppButton extends StatelessWidget {
     } else {
       final textWidget = Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
         style: AppTypography.button.copyWith(
           color: effectiveForegroundColor,
         ),
@@ -110,11 +119,19 @@ class AppButton extends StatelessWidget {
               color: effectiveForegroundColor,
             ),
             AppSpacing.horizontalSm,
-            textWidget,
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: textWidget,
+              ),
+            ),
           ],
         );
       } else {
-        content = textWidget;
+        content = FittedBox(
+          fit: BoxFit.scaleDown,
+          child: textWidget,
+        );
       }
     }
 
@@ -131,10 +148,11 @@ class AppButton extends StatelessWidget {
             disabledBackgroundColor: const Color(0xFFE2E8F0),
             disabledForegroundColor: const Color(0xFF94A3B8),
             elevation: 0,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
+            padding: padding ??
+                const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
+                ),
             shape: const RoundedRectangleBorder(
               borderRadius: AppRadius.borderMd,
             ),
@@ -154,10 +172,11 @@ class AppButton extends StatelessWidget {
             disabledBackgroundColor: const Color(0xFFE2E8F0),
             disabledForegroundColor: const Color(0xFF94A3B8),
             elevation: 0,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
+            padding: padding ??
+                const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
+                ),
             shape: const RoundedRectangleBorder(
               borderRadius: AppRadius.borderMd,
             ),
@@ -181,10 +200,11 @@ class AppButton extends StatelessWidget {
                   : const Color(0xFFE2E8F0),
               width: 1.5,
             ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
+            padding: padding ??
+                const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
+                ),
             shape: const RoundedRectangleBorder(
               borderRadius: AppRadius.borderMd,
             ),
@@ -199,10 +219,11 @@ class AppButton extends StatelessWidget {
           style: TextButton.styleFrom(
             foregroundColor: AppColors.primary,
             disabledForegroundColor: const Color(0xFF94A3B8),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
+            padding: padding ??
+                const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
             shape: const RoundedRectangleBorder(
               borderRadius: AppRadius.borderMd,
             ),
@@ -222,10 +243,11 @@ class AppButton extends StatelessWidget {
             disabledBackgroundColor: const Color(0xFFE2E8F0),
             disabledForegroundColor: const Color(0xFF94A3B8),
             elevation: 0,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
+            padding: padding ??
+                const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
+                ),
             shape: const RoundedRectangleBorder(
               borderRadius: AppRadius.borderMd,
             ),
