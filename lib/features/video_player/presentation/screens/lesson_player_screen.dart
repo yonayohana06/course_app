@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,8 @@ import 'package:chewie/chewie.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../course/domain/entities/lesson.dart';
 import '../../../course/presentation/widgets/error_state_view.dart';
+import '../../../download/presentation/controllers/download_controller.dart';
+import '../../../download/presentation/widgets/download_action_button.dart';
 import '../../domain/entities/player_state.dart';
 import '../controllers/lesson_player_controller.dart';
 import '../widgets/lesson_playlist_panel.dart';
@@ -49,12 +52,15 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
     _currentLoadedVideoUrl = null;
   }
 
-  Future<void> _initializePlayer(String videoUrl) async {
-    if (_currentLoadedVideoUrl == videoUrl && _videoPlayerController != null) {
+  bool _isOfflinePlayback = false;
+
+  Future<void> _initializePlayer(String videoUrl, {String? localPath}) async {
+    final identifier = localPath ?? videoUrl;
+    if (_currentLoadedVideoUrl == identifier && _videoPlayerController != null) {
       return;
     }
     _disposeControllers();
-    _currentLoadedVideoUrl = videoUrl;
+    _currentLoadedVideoUrl = identifier;
 
     if (!mounted) return;
     setState(() {
@@ -63,8 +69,11 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
     });
 
     try {
-      final uri = Uri.parse(videoUrl);
-      final controller = VideoPlayerController.networkUrl(uri);
+      final bool hasLocalFile =
+          localPath != null && File(localPath).existsSync();
+      final controller = hasLocalFile
+          ? VideoPlayerController.file(File(localPath))
+          : VideoPlayerController.networkUrl(Uri.parse(videoUrl));
       await controller.initialize();
 
       if (!mounted) {
@@ -104,6 +113,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
         _videoPlayerController = controller;
         _chewieController = chewie;
         _isInitializingVideo = false;
+        _isOfflinePlayback = hasLocalFile;
       });
     } catch (e) {
       if (!mounted) return;
@@ -126,12 +136,15 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
       lessonId: widget.lessonId,
     );
     final lessonAsync = ref.watch(lessonDetailProvider(param));
+    final downloadItem = ref.watch(lessonDownloadStateProvider(widget.lessonId));
+    final String? localPath =
+        downloadItem?.isCompleted == true ? downloadItem?.localPath : null;
 
     // Listen to changes in lesson state to trigger video player initialization cleanly
     ref.listen(lessonDetailProvider(param), (previous, next) {
       final nextLesson = next.value?.currentLesson;
-      if (nextLesson != null && nextLesson.videoUrl != _currentLoadedVideoUrl) {
-        _initializePlayer(nextLesson.videoUrl);
+      if (nextLesson != null) {
+        _initializePlayer(nextLesson.videoUrl, localPath: localPath);
       }
     });
 
@@ -415,6 +428,34 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
               lesson.duration,
               style: AppTypography.labelSmall,
             ),
+            if (_isOfflinePlayback) ...[
+              AppSpacing.horizontalXs,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.12),
+                  borderRadius: AppRadius.borderXs,
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.offline_pin_rounded,
+                        size: 12, color: AppColors.success),
+                    SizedBox(width: 3),
+                    Text(
+                      'Offline',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: AppColors.success,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const Spacer(),
+            DownloadActionButton(lesson: lesson),
           ],
         ),
         AppSpacing.verticalSm,

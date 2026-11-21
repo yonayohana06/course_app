@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../../course/domain/entities/lesson.dart';
+import '../../../download/presentation/widgets/download_status_badge.dart';
 
 class LessonPlaylistPanel extends StatelessWidget {
   final List<Lesson> lessons;
@@ -139,6 +140,7 @@ class LessonPlaylistPanel extends StatelessWidget {
             ),
           ),
           subtitle: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 lesson.duration,
@@ -165,6 +167,8 @@ class LessonPlaylistPanel extends StatelessWidget {
                   ),
                 ),
               ],
+              AppSpacing.horizontalXs,
+              DownloadStatusBadge(lessonId: lesson.id),
             ],
           ),
           onTap: () {

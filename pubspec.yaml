@@ -39,6 +39,8 @@ dependencies:
   video_player: ^2.14.1
   chewie: ^1.18.1
   go_router: ^18.1.4
+  dio: ^5.11.1
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

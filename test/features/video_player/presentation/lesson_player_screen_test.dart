@@ -7,12 +7,17 @@ import 'package:course_app/features/course/domain/entities/instructor.dart';
 import 'package:course_app/features/course/domain/entities/lesson.dart';
 import 'package:course_app/features/course/domain/repositories/course_repository.dart';
 import 'package:course_app/features/course/data/repositories/course_repository_impl.dart';
+import 'package:course_app/features/download/domain/repositories/download_repository.dart';
+import 'package:course_app/features/download/data/repositories/download_repository_impl.dart';
+import 'package:course_app/features/download/presentation/widgets/download_action_button.dart';
 import 'package:course_app/features/video_player/presentation/screens/lesson_player_screen.dart';
 
 class MockCourseRepository extends Mock implements CourseRepository {}
+class MockDownloadRepository extends Mock implements DownloadRepository {}
 
 void main() {
   late MockCourseRepository mockRepository;
+  late MockDownloadRepository mockDownloadRepository;
 
   const dummyCourse = Course(
     id: 'c1',
@@ -52,6 +57,7 @@ void main() {
 
   setUp(() {
     mockRepository = MockCourseRepository();
+    mockDownloadRepository = MockDownloadRepository();
     when(() => mockRepository.getCourses())
         .thenAnswer((_) async => [dummyCourse]);
     when(() => mockRepository.getCourseById('c1'))
@@ -60,12 +66,19 @@ void main() {
         .thenAnswer((_) async => dummyCourse.lessons[0]);
     when(() => mockRepository.getLessonById('c1', 'l2'))
         .thenAnswer((_) async => dummyCourse.lessons[1]);
+    when(() => mockDownloadRepository.getAllDownloads())
+        .thenAnswer((_) async => []);
+    when(() => mockDownloadRepository.getDownload(any()))
+        .thenAnswer((_) async => null);
+    when(() => mockDownloadRepository.watchDownload(any()))
+        .thenAnswer((_) => const Stream.empty());
   });
 
   Widget createWidgetUnderTest(String lessonId) {
     return ProviderScope(
       overrides: [
         courseRepositoryProvider.overrideWithValue(mockRepository),
+        downloadRepositoryProvider.overrideWithValue(mockDownloadRepository),
       ],
       child: MaterialApp(
         home: LessonPlayerScreen(courseId: 'c1', lessonId: lessonId),
@@ -85,6 +98,7 @@ void main() {
       expect(find.text('Ringkasan pengenalan arsitektur.'), findsOneWidget);
       expect(find.text('Berikutnya'), findsOneWidget);
       expect(find.text('Sebelumnya'), findsOneWidget);
+      expect(find.byType(DownloadActionButton), findsOneWidget);
       verify(() => mockRepository.getCourseById('c1')).called(greaterThanOrEqualTo(1));
     });
 
