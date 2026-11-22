@@ -22,11 +22,13 @@ class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.backgroundLight,
       fontFamily: AppTypography.fontFamily,
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 1,
         centerTitle: false,
-        titleTextStyle: AppTypography.heading2,
+        titleTextStyle: AppTypography.heading2.copyWith(
+          color: AppColors.textPrimaryLight,
+        ),
         iconTheme: IconThemeData(color: AppColors.textPrimaryLight),
       ),
       cardTheme: const CardThemeData(
