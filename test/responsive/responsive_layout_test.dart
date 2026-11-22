@@ -163,7 +163,7 @@ void main() {
       // Sidebar playlist panel should NOT be visible in portrait
       expect(find.byType(LessonPlaylistPanel), findsNothing);
       // Playlist icon in AppBar should be visible
-      expect(find.byIcon(Icons.playlist_play_rounded), findsOneWidget);
+      expect(find.byKey(const Key('lesson_player_playlist_button')), findsOneWidget);
     });
 
     testWidgets(
@@ -182,7 +182,7 @@ void main() {
       // Sidebar playlist panel should be visible in landscape
       expect(find.byType(LessonPlaylistPanel), findsOneWidget);
       // Playlist icon in AppBar is not needed when sidebar is present
-      expect(find.byIcon(Icons.playlist_play_rounded), findsNothing);
+      expect(find.byKey(const Key('lesson_player_playlist_button')), findsNothing);
     });
 
     testWidgets(

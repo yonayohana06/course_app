@@ -31,7 +31,7 @@ void main() {
       expect(find.text('Lanjutkan dari 03:15?'), findsOneWidget);
       expect(find.text('Lanjutkan'), findsOneWidget);
       expect(find.text('Dari Awal'), findsOneWidget);
-      expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+      expect(find.byKey(const Key('resume_playback_banner_close')), findsOneWidget);
     });
 
     testWidgets('tapping onResume triggers callback', (tester) async {
@@ -96,7 +96,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.tap(find.byKey(const Key('resume_playback_banner_close')));
       await tester.pump();
 
       expect(dismissed, isTrue);

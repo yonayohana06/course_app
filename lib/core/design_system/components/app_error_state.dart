@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../tokens/app_colors.dart';
 import '../tokens/app_spacing.dart';
@@ -17,7 +18,7 @@ class AppErrorState extends StatelessWidget {
     super.key,
     this.title = 'Terjadi Kesalahan',
     required this.message,
-    this.icon = Icons.wifi_off_rounded,
+    this.icon = HugeIcons.strokeRoundedWifiDisconnected01,
     this.onRetry,
     this.retryLabel = 'Coba Lagi',
   });
@@ -57,7 +58,7 @@ class AppErrorState extends StatelessWidget {
               AppSpacing.verticalXl,
               AppButton(
                 label: retryLabel,
-                icon: Icons.refresh_rounded,
+                icon: HugeIcons.strokeRoundedRefresh,
                 onPressed: onRetry,
               ),
             ],

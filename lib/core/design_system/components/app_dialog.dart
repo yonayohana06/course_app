@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
@@ -107,24 +108,24 @@ class AppDialog extends StatelessWidget {
     Color bgColor;
 
     if (isDestructive || type == AppDialogType.error) {
-      iconData = Icons.cancel_outlined;
+      iconData = HugeIcons.strokeRoundedAlertCircle;
       iconColor = AppColors.error;
       bgColor = AppColors.error.withValues(alpha: 0.12);
     } else {
       switch (type) {
         case AppDialogType.warning:
-          iconData = Icons.warning_amber_rounded;
+          iconData = HugeIcons.strokeRoundedAlert02;
           iconColor = const Color(0xFFD97706); // Amber 600
           bgColor = const Color(0xFFFEF3C7); // Amber 100
           break;
         case AppDialogType.success:
-          iconData = Icons.check_circle_outline_rounded;
+          iconData = HugeIcons.strokeRoundedCheckmarkCircle02;
           iconColor = AppColors.success;
           bgColor = AppColors.success.withValues(alpha: 0.12);
           break;
         case AppDialogType.info:
         default:
-          iconData = Icons.info_outline_rounded;
+          iconData = HugeIcons.strokeRoundedInformationCircle;
           iconColor = AppColors.primary;
           bgColor = AppColors.primary.withValues(alpha: 0.12);
           break;

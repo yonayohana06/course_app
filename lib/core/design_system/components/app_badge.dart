@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
@@ -101,7 +102,7 @@ class AppBadge extends StatelessWidget {
     return AppBadge(
       key: key,
       label: labelText,
-      icon: Icons.star_rounded,
+      icon: HugeIcons.strokeRoundedStar,
       backgroundColor: const Color(0xFFFEF3C7),
       textColor: const Color(0xFF92400E),
       borderRadius: AppRadius.borderSm,

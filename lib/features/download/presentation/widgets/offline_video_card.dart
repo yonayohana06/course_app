@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../domain/entities/download_item.dart';
@@ -55,7 +56,7 @@ class OfflineVideoCard extends StatelessWidget {
                 ),
                 child: const Center(
                   child: Icon(
-                    Icons.play_circle_fill_rounded,
+                    HugeIcons.strokeRoundedPlayCircle,
                     color: AppColors.primary,
                     size: 32,
                   ),
@@ -73,7 +74,7 @@ class OfflineVideoCard extends StatelessWidget {
                       Row(
                         children: [
                           const Icon(
-                            Icons.school_outlined,
+                            HugeIcons.strokeRoundedCourse,
                             size: 13,
                             color: AppColors.primary,
                           ),
@@ -122,7 +123,7 @@ class OfflineVideoCard extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.download_done_rounded,
+                                HugeIcons.strokeRoundedCheckmarkCircle02,
                                 size: 12,
                                 color: AppColors.success,
                               ),
@@ -162,7 +163,7 @@ class OfflineVideoCard extends StatelessWidget {
               // Delete Action Button
               IconButton(
                 icon: const Icon(
-                  Icons.delete_outline_rounded,
+                  HugeIcons.strokeRoundedDelete02,
                   color: AppColors.error,
                   size: 22,
                 ),

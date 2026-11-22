@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../domain/entities/lesson.dart';
@@ -70,7 +71,7 @@ class LessonListTile extends StatelessWidget {
             child: Row(
               children: [
                 const Icon(
-                  Icons.access_time_rounded,
+                  HugeIcons.strokeRoundedClock01,
                   size: 13,
                   color: AppColors.textSecondaryLight,
                 ),
@@ -88,7 +89,7 @@ class LessonListTile extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              isCurrent ? Icons.play_arrow_rounded : Icons.play_arrow_outlined,
+              isCurrent ? HugeIcons.strokeRoundedPlayCircle : HugeIcons.strokeRoundedPlay,
               color: isCurrent ? Colors.white : AppColors.primary,
               size: 18,
             ),

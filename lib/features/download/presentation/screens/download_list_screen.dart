@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../routing/app_routes.dart';
@@ -113,7 +114,7 @@ class DownloadListScreen extends ConsumerWidget {
         actions: [
           if (completed.length > 1)
             IconButton(
-              icon: const Icon(Icons.delete_sweep_outlined),
+              icon: const Icon(HugeIcons.strokeRoundedDelete02),
               tooltip: 'Hapus Semua Unduhan',
               onPressed: () => _confirmDeleteAll(context, ref, completed),
             ),
@@ -122,7 +123,7 @@ class DownloadListScreen extends ConsumerWidget {
       body: SafeArea(
         child: completed.isEmpty && active.isEmpty
             ? AppEmptyState(
-                icon: Icons.file_download_off_rounded,
+                icon: HugeIcons.strokeRoundedUnavailable,
                 title: 'Belum Ada Video Tersimpan',
                 message: 'Unduh video materi kursus agar bisa dipelajari kapan saja tanpa kuota internet.',
                 actionLabel: 'Jelajahi Kursus',
@@ -169,7 +170,7 @@ class DownloadListScreen extends ConsumerWidget {
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
-                                Icons.offline_pin_rounded,
+                                HugeIcons.strokeRoundedCheckmarkCircle02,
                                 color: AppColors.primary,
                                 size: 24,
                               ),
@@ -247,7 +248,7 @@ class DownloadListScreen extends ConsumerWidget {
                                         AppSpacing.horizontalXs,
                                         IconButton(
                                           icon: const Icon(
-                                            Icons.close_rounded,
+                                            HugeIcons.strokeRoundedCancel01,
                                             size: 18,
                                             color: AppColors.textSecondaryLight,
                                           ),

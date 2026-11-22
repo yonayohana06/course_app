@@ -16,7 +16,7 @@ void main() {
       );
 
       expect(find.text('Cari materi...'), findsOneWidget);
-      expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+      expect(find.byKey(const Key('app_search_field_prefix_icon')), findsOneWidget);
       expect(find.byKey(const Key('app_search_field_clear')), findsNothing);
     });
 

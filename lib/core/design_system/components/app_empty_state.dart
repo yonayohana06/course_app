@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../tokens/app_colors.dart';
 import '../tokens/app_spacing.dart';
@@ -18,7 +19,7 @@ class AppEmptyState extends StatelessWidget {
     super.key,
     this.title = 'Belum ada konten',
     this.message = 'Silakan coba kembali nanti atau sesuaikan filter Anda.',
-    this.icon = Icons.school_outlined,
+    this.icon = HugeIcons.strokeRoundedCourse,
     this.onAction,
     this.actionLabel,
     this.customAction,
@@ -62,7 +63,7 @@ class AppEmptyState extends StatelessWidget {
               AppSpacing.verticalXl,
               AppButton(
                 label: actionLabel!,
-                icon: Icons.refresh_rounded,
+                icon: HugeIcons.strokeRoundedRefresh,
                 onPressed: onAction,
               ),
             ],

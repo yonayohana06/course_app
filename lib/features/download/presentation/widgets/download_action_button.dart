@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../course/domain/entities/lesson.dart';
@@ -42,7 +43,7 @@ class DownloadActionButton extends ConsumerWidget {
                   Row(
                     children: [
                       const Icon(
-                        Icons.offline_pin_rounded,
+                        HugeIcons.strokeRoundedCheckmarkCircle02,
                         color: AppColors.success,
                         size: 24,
                       ),
@@ -75,7 +76,7 @@ class DownloadActionButton extends ConsumerWidget {
                         Expanded(
                           child: AppButton.danger(
                             label: 'Hapus Unduhan',
-                            icon: Icons.delete_outline_rounded,
+                            icon: HugeIcons.strokeRoundedDelete02,
                             onPressed: () async {
                               Navigator.of(bottomSheetContext).pop();
                               await _showDeleteDialog(context, ref);
@@ -87,7 +88,7 @@ class DownloadActionButton extends ConsumerWidget {
                   else ...[
                     AppButton.danger(
                       label: 'Hapus Unduhan',
-                      icon: Icons.delete_outline_rounded,
+                      icon: HugeIcons.strokeRoundedDelete02,
                       onPressed: () async {
                         Navigator.of(bottomSheetContext).pop();
                         await _showDeleteDialog(context, ref);
@@ -131,7 +132,7 @@ class DownloadActionButton extends ConsumerWidget {
             content: Row(
               children: [
                 const Icon(
-                  Icons.check_circle_outline_rounded,
+                  HugeIcons.strokeRoundedCheckmarkCircle02,
                   color: Colors.white,
                   size: 20,
                 ),
@@ -227,7 +228,7 @@ class DownloadActionButton extends ConsumerWidget {
           child: IconButton(
             key: ValueKey('download_btn_completed_${lesson.id}'),
             icon: const Icon(
-              Icons.download_done_rounded,
+              HugeIcons.strokeRoundedCloudSavingDone01,
               color: AppColors.secondary,
             ),
             onPressed: () =>
@@ -241,7 +242,10 @@ class DownloadActionButton extends ConsumerWidget {
               'Unduhan gagal: ${downloadItem?.errorMessage ?? ""}. Ketuk untuk mengulang.',
           child: IconButton(
             key: ValueKey('download_btn_failed_${lesson.id}'),
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.error),
+            icon: const Icon(
+              HugeIcons.strokeRoundedRefresh,
+              color: AppColors.error,
+            ),
             onPressed: () => ref
                 .read(downloadListControllerProvider.notifier)
                 .startDownload(lesson),
@@ -254,7 +258,7 @@ class DownloadActionButton extends ConsumerWidget {
           message: 'Unduh video untuk ditonton offline',
           child: IconButton(
             key: ValueKey('download_btn_not_downloaded_${lesson.id}'),
-            icon: const Icon(Icons.file_download_outlined),
+            icon: const Icon(HugeIcons.strokeRoundedCloudDownload),
             onPressed: () => ref
                 .read(downloadListControllerProvider.notifier)
                 .startDownload(lesson),

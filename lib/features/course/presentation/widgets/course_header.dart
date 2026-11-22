@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../domain/entities/course.dart';
@@ -61,7 +62,7 @@ class CourseHeader extends StatelessWidget {
                     AppSpacing.horizontalSm,
                     AppBadge(
                       label: course.rating.toStringAsFixed(1),
-                      icon: Icons.star_rounded,
+                      icon: HugeIcons.strokeRoundedStar,
                       backgroundColor: Colors.black.withValues(alpha: 0.6),
                       textColor: AppColors.warning,
                       borderRadius: AppRadius.borderFull,
@@ -169,7 +170,7 @@ class CourseHeader extends StatelessWidget {
     return Container(
       color: const Color(0xFFE2E8F0),
       child: const Center(
-        child: Icon(Icons.school_rounded, size: 64, color: Color(0xFF94A3B8)),
+        child: Icon(HugeIcons.strokeRoundedCourse, size: 64, color: Color(0xFF94A3B8)),
       ),
     );
   }

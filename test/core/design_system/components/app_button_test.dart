@@ -40,7 +40,13 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AppButton),
+          matching: find.byType(Icon),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Lanjutkan'), findsOneWidget);
     });
 

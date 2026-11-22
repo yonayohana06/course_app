@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/design_system/design_system.dart';
 
@@ -90,7 +91,7 @@ class CustomPlayerControls extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
-                icon: const Icon(Icons.replay_10_rounded, color: Colors.white),
+                icon: const Icon(HugeIcons.strokeRoundedGoBackward10Sec, color: Colors.white),
                 iconSize: 28,
                 tooltip: 'Mundur 10 detik',
                 onPressed: onSkipBackward,
@@ -116,8 +117,8 @@ class CustomPlayerControls extends StatelessWidget {
                     : IconButton(
                         icon: Icon(
                           isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
+                              ? HugeIcons.strokeRoundedPause
+                              : HugeIcons.strokeRoundedPlay,
                           color: Colors.white,
                         ),
                         iconSize: 32,
@@ -127,7 +128,7 @@ class CustomPlayerControls extends StatelessWidget {
               ),
               const SizedBox(width: 16),
               IconButton(
-                icon: const Icon(Icons.forward_10_rounded, color: Colors.white),
+                icon: const Icon(HugeIcons.strokeRoundedGoForward10Sec, color: Colors.white),
                 iconSize: 28,
                 tooltip: 'Maju 10 detik',
                 onPressed: onSkipForward,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/design_system/design_system.dart';
 import '../../domain/entities/download_item.dart';
 import '../controllers/download_controller.dart';
@@ -60,7 +61,7 @@ class DownloadStatusBadge extends ConsumerWidget {
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.download_done_rounded,
+            Icon(HugeIcons.strokeRoundedCheckmarkCircle02,
                 size: 12, color: AppColors.success),
             SizedBox(width: 3),
             Text(

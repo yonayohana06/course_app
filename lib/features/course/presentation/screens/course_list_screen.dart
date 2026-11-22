@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/error/failure.dart';
@@ -52,7 +53,9 @@ class _CourseListScreenState extends ConsumerState<CourseListScreen> {
             if (!isCompactH)
               Text(
                 'Tingkatkan skill engineering Anda',
-                style: AppTypography.labelSmall,
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.textSecondaryLight,
+                ),
               ),
           ],
         ),
@@ -62,7 +65,7 @@ class _CourseListScreenState extends ConsumerState<CourseListScreen> {
               final activeDownloadsCount = ref
                   .watch(activeDownloadsProvider)
                   .length;
-              const iconWidget = Icon(Icons.file_download_outlined);
+              const iconWidget = Icon(HugeIcons.strokeRoundedDownloadSquare02);
 
               return IconButton(
                 icon: activeDownloadsCount > 0
@@ -181,7 +184,7 @@ class _CourseListScreenState extends ConsumerState<CourseListScreen> {
                             return EmptyStateView(
                               title: 'Tidak ada kursus yang cocok',
                               message: 'Coba ubah kata kunci pencarian atau kategori filter.',
-                              icon: Icons.search_off_rounded,
+                              icon: HugeIcons.strokeRoundedSearch01,
                               onAction: () {
                                 ref
                                     .read(selectedCategoryProvider.notifier)

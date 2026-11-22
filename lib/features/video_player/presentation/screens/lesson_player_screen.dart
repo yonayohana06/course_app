@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
 import 'package:chewie/chewie.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/error/failure.dart';
@@ -327,7 +328,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
           style: AppTypography.heading3,
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: const Icon(HugeIcons.strokeRoundedArrowLeft01),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -340,7 +341,8 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
           // Show playlist action button when sidebar playlist is not visible
           if (lessonAsync.value?.course != null && !useSplitView)
             IconButton(
-              icon: const Icon(Icons.playlist_play_rounded),
+              key: const Key('lesson_player_playlist_button'),
+              icon: const Icon(HugeIcons.strokeRoundedPlayList),
               tooltip: 'Daftar Materi',
               onPressed: () {
                 showModalBottomSheet(
@@ -541,7 +543,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             const Icon(
-                              Icons.error_outline_rounded,
+                              HugeIcons.strokeRoundedAlertCircle,
                               color: AppColors.error,
                               size: 36,
                             ),
@@ -557,7 +559,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
                             AppSpacing.verticalMd,
                             AppButton(
                               label: 'Coba Lagi',
-                              icon: Icons.refresh_rounded,
+                              icon: HugeIcons.strokeRoundedRefresh,
                               onPressed: () => _initializePlayer(
                                 lesson.videoUrl,
                                 localPath: localPath,
@@ -623,7 +625,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
             ),
             AppSpacing.horizontalSm,
             const Icon(
-              Icons.access_time_rounded,
+              HugeIcons.strokeRoundedClock01,
               size: 14,
               color: AppColors.textSecondaryLight,
             ),
@@ -641,7 +643,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.offline_pin_rounded,
+                      HugeIcons.strokeRoundedCheckmarkCircle02,
                       size: 12,
                       color: AppColors.success,
                     ),
@@ -674,7 +676,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
           children: [
             Expanded(
               child: AppButton.outline(
-                icon: Icons.skip_previous_rounded,
+                icon: HugeIcons.strokeRoundedPrevious,
                 label: 'Sebelumnya',
                 onPressed: playerState.hasPreviousLesson
                     ? () {
@@ -686,7 +688,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
             AppSpacing.horizontalMd,
             Expanded(
               child: AppButton(
-                icon: Icons.skip_next_rounded,
+                icon: HugeIcons.strokeRoundedNext,
                 label: 'Berikutnya',
                 onPressed: playerState.hasNextLesson
                     ? () {

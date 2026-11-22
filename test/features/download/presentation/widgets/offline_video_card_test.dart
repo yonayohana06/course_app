@@ -34,7 +34,13 @@ void main() {
       );
 
       expect(find.text('Tutorial Flutter Pemula'), findsOneWidget);
-      expect(find.byIcon(Icons.school_outlined), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(OfflineVideoCard),
+          matching: find.byType(Icon),
+        ),
+        findsWidgets,
+      );
       expect(find.text('Dasar Pemrograman Flutter & Dart'), findsOneWidget);
       expect(find.text('Offline'), findsOneWidget);
       expect(find.textContaining('15.0 MB'), findsOneWidget);

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../course/domain/entities/lesson.dart';
@@ -111,7 +112,7 @@ class LessonPlaylistPanel extends StatelessWidget {
             child: Center(
               child: isActive
                   ? const Icon(
-                      Icons.play_arrow_rounded,
+                      HugeIcons.strokeRoundedPlay,
                       size: 18,
                       color: Colors.white,
                     )

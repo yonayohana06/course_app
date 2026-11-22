@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../domain/entities/playback_checkpoint.dart';
@@ -49,7 +50,7 @@ class ResumePlaybackBanner extends StatelessWidget {
           Row(
             children: [
               const Icon(
-                Icons.history_rounded,
+                HugeIcons.strokeRoundedTime04,
                 color: AppColors.primaryLight,
                 size: 18,
               ),
@@ -66,8 +67,9 @@ class ResumePlaybackBanner extends StatelessWidget {
                 ),
               ),
               IconButton(
+                key: const Key('resume_playback_banner_close'),
                 icon: const Icon(
-                  Icons.close_rounded,
+                  HugeIcons.strokeRoundedCancel01,
                   size: 16,
                   color: Colors.white60,
                 ),
@@ -120,7 +122,7 @@ class ResumePlaybackBanner extends StatelessWidget {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.play_arrow_rounded, size: 16),
+                    Icon(HugeIcons.strokeRoundedPlay, size: 16),
                     SizedBox(width: 2),
                     Text(
                       'Lanjutkan',

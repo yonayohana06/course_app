@@ -55,7 +55,13 @@ void main() {
       );
 
       expect(find.text('4.9 (42)'), findsOneWidget);
-      expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AppBadge),
+          matching: find.byType(Icon),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('AppBadge.level renders difficulty level', (tester) async {

@@ -63,7 +63,7 @@ void main() {
         const MaterialApp(
           home: Scaffold(
             body: AppDialog(
-              icon: Icon(Icons.star, color: Colors.amber),
+              icon: Icon(Icons.star, key: Key('custom_dialog_icon'), color: Colors.amber),
               title: 'Rating Kursus',
               message: 'Beri penilaian untuk kursus ini',
               content: Text('Custom Content Box'),
@@ -72,7 +72,7 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.star), findsOneWidget);
+      expect(find.byKey(const Key('custom_dialog_icon')), findsOneWidget);
       expect(find.text('Rating Kursus'), findsOneWidget);
       expect(find.text('Custom Content Box'), findsOneWidget);
     });

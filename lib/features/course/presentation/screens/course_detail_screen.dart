@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../../core/design_system/design_system.dart';
 import '../../../../core/error/failure.dart';
@@ -27,7 +28,7 @@ class CourseDetailScreen extends ConsumerWidget {
         toolbarHeight: isCompactH ? 48.0 : kToolbarHeight,
         title: const Text('Detail Kursus'),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: const Icon(HugeIcons.strokeRoundedArrowLeft01),
           onPressed: () {
             if (context.canPop()) {
               context.pop();

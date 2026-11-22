@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../tokens/app_colors.dart';
 import '../tokens/app_radius.dart';
@@ -92,7 +93,8 @@ class _AppSearchFieldState extends State<AppSearchField> {
             color: context.textSecondaryColor.withValues(alpha: 0.7),
           ),
           prefixIcon: Icon(
-            Icons.search_rounded,
+            HugeIcons.strokeRoundedSearch01,
+            key: const Key('app_search_field_prefix_icon'),
             color: context.textSecondaryColor,
             size: 20,
           ),
@@ -100,7 +102,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
               ? IconButton(
                   key: const Key('app_search_field_clear'),
                   icon: Icon(
-                    Icons.close_rounded,
+                    HugeIcons.strokeRoundedCancel01,
                     size: 18,
                     color: context.textSecondaryColor,
                   ),
