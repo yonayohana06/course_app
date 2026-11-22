@@ -98,19 +98,7 @@ class DownloadListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: isCompactH ? 48.0 : kToolbarHeight,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Video Offline', style: AppTypography.heading2),
-            Text(
-              'Total: ${completed.length} Video Tersimpan',
-              style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textSecondaryLight,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
+        title: const Text('Video Offline', style: AppTypography.heading2),
         actions: [
           if (completed.length > 1)
             IconButton(
