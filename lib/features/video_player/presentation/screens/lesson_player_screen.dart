@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -12,11 +13,14 @@ import '../../../course/domain/entities/lesson.dart';
 import '../../../course/presentation/widgets/error_state_view.dart';
 import '../../../download/presentation/controllers/download_controller.dart';
 import '../../../download/presentation/widgets/download_action_button.dart';
+import '../../domain/entities/playback_checkpoint.dart';
 import '../../domain/entities/player_state.dart';
 import '../../../../routing/app_routes.dart';
 import '../controllers/lesson_player_controller.dart';
+import '../controllers/playback_checkpoint_controller.dart';
 import '../widgets/lesson_playlist_panel.dart';
 import '../widgets/lesson_playlist_sheet.dart';
+import '../widgets/resume_playback_banner.dart';
 
 class LessonPlayerScreen extends ConsumerStatefulWidget {
   final String courseId;
@@ -39,6 +43,21 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
   String? _videoError;
   String? _currentLoadedVideoUrl;
 
+  PlaybackCheckpoint? _activeCheckpoint;
+  bool _showResumeBanner = false;
+  Timer? _bannerDismissTimer;
+  int _lastSavedSeconds = 0;
+  DateTime? _lastSaveTime;
+  PlaybackCheckpointController? _checkpointController;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkpointController = ref.read(
+      playbackCheckpointControllerProvider.notifier,
+    );
+  }
+
   @override
   void dispose() {
     _disposeControllers();
@@ -46,6 +65,16 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
   }
 
   void _disposeControllers() {
+    _bannerDismissTimer?.cancel();
+    if (_videoPlayerController != null) {
+      _videoPlayerController!.removeListener(_onPlayerPositionChanged);
+      if (_videoPlayerController!.value.isInitialized) {
+        final pos = _videoPlayerController!.value.position.inSeconds;
+        final dur = _videoPlayerController!.value.duration.inSeconds;
+        _saveCurrentProgress(pos, dur);
+      }
+    }
+
     _chewieController?.pause();
     _chewieController?.dispose();
     _chewieController = null;
@@ -54,6 +83,101 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
     _videoPlayerController?.dispose();
     _videoPlayerController = null;
     _currentLoadedVideoUrl = null;
+  }
+
+  void _onPlayerPositionChanged() {
+    final controller = _videoPlayerController;
+    if (controller == null || !controller.value.isInitialized) return;
+
+    final positionSec = controller.value.position.inSeconds;
+    final durationSec = controller.value.duration.inSeconds;
+    if (durationSec <= 0) return;
+
+    final now = DateTime.now();
+    if (_lastSaveTime == null ||
+        now.difference(_lastSaveTime!) >= const Duration(seconds: 3) ||
+        !controller.value.isPlaying) {
+      if ((positionSec - _lastSavedSeconds).abs() >= 2 ||
+          !controller.value.isPlaying) {
+        _lastSavedSeconds = positionSec;
+        _lastSaveTime = now;
+        _saveCurrentProgress(positionSec, durationSec);
+      }
+    }
+  }
+
+  void _saveCurrentProgress(int positionSec, int durationSec) {
+    if (durationSec <= 0) return;
+    final controller =
+        _checkpointController ??
+        (mounted
+            ? ref.read(playbackCheckpointControllerProvider.notifier)
+            : null);
+    if (controller == null) return;
+
+    if (positionSec >= durationSec - 10 ||
+        (positionSec / durationSec) >= 0.95) {
+      controller.clearCheckpoint(widget.lessonId);
+    } else if (positionSec >= 5) {
+      controller.saveCheckpoint(
+        lessonId: widget.lessonId,
+        positionSeconds: positionSec,
+        totalDurationSeconds: durationSec,
+      );
+    }
+  }
+
+  void _startBannerDismissTimer() {
+    _bannerDismissTimer?.cancel();
+    _bannerDismissTimer = Timer(const Duration(seconds: 7), () {
+      if (mounted && _showResumeBanner) {
+        setState(() {
+          _showResumeBanner = false;
+        });
+      }
+    });
+  }
+
+  void _handleResumeCheckpoint() {
+    if (_activeCheckpoint != null && _videoPlayerController != null) {
+      _videoPlayerController!.seekTo(
+        Duration(seconds: _activeCheckpoint!.positionSeconds),
+      );
+      _bannerDismissTimer?.cancel();
+      if (mounted) {
+        setState(() {
+          _showResumeBanner = false;
+        });
+      }
+    }
+  }
+
+  void _handleRestartCheckpoint() {
+    if (_videoPlayerController != null) {
+      _videoPlayerController!.seekTo(Duration.zero);
+    }
+    final controller =
+        _checkpointController ??
+        (mounted
+            ? ref.read(playbackCheckpointControllerProvider.notifier)
+            : null);
+    controller?.clearCheckpoint(widget.lessonId);
+    _bannerDismissTimer?.cancel();
+    if (mounted) {
+      setState(() {
+        _showResumeBanner = false;
+        _activeCheckpoint = null;
+      });
+    }
+  }
+
+  void _handleDismissCheckpoint() {
+    _bannerDismissTimer?.cancel();
+    if (mounted) {
+      setState(() {
+        _showResumeBanner = false;
+      });
+    }
   }
 
   bool _isOfflinePlayback = false;
@@ -86,6 +210,20 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
       if (!mounted) {
         await controller.dispose();
         return;
+      }
+
+      controller.addListener(_onPlayerPositionChanged);
+
+      final checkpoint = ref.read(
+        playbackCheckpointControllerProvider,
+      )[widget.lessonId];
+      if (checkpoint != null && checkpoint.hasValidCheckpoint) {
+        _activeCheckpoint = checkpoint;
+        _showResumeBanner = true;
+        _startBannerDismissTimer();
+      } else {
+        _activeCheckpoint = null;
+        _showResumeBanner = false;
       }
 
       final chewie = ChewieController(
@@ -392,55 +530,76 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
       aspectRatio: 16 / 9,
       child: Container(
         color: Colors.black,
-        child: _videoError != null
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.base),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.error_outline_rounded,
-                        color: AppColors.error,
-                        size: 36,
-                      ),
-                      AppSpacing.verticalSm,
-                      Text(
-                        _videoError!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: _videoError != null
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.base),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.error_outline_rounded,
+                              color: AppColors.error,
+                              size: 36,
+                            ),
+                            AppSpacing.verticalSm,
+                            Text(
+                              _videoError!,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                              ),
+                            ),
+                            AppSpacing.verticalMd,
+                            AppButton(
+                              label: 'Coba Lagi',
+                              icon: Icons.refresh_rounded,
+                              onPressed: () => _initializePlayer(
+                                lesson.videoUrl,
+                                localPath: localPath,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      AppSpacing.verticalMd,
-                      AppButton(
-                        label: 'Coba Lagi',
-                        icon: Icons.refresh_rounded,
-                        onPressed: () => _initializePlayer(
-                          lesson.videoUrl,
-                          localPath: localPath,
-                        ),
+                    )
+                  : _isInitializingVideo || _chewieController == null
+                  ? const Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CircularProgressIndicator(color: Colors.white),
+                          AppSpacing.verticalMd,
+                          Text(
+                            'Menyiapkan pemutar video...',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    )
+                  : Chewie(controller: _chewieController!),
+            ),
+            if (_activeCheckpoint != null && _showResumeBanner)
+              Positioned(
+                bottom: 8,
+                left: 8,
+                right: 8,
+                child: ResumePlaybackBanner(
+                  checkpoint: _activeCheckpoint!,
+                  onResume: _handleResumeCheckpoint,
+                  onRestart: _handleRestartCheckpoint,
+                  onDismiss: _handleDismissCheckpoint,
                 ),
-              )
-            : _isInitializingVideo || _chewieController == null
-            ? const Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircularProgressIndicator(color: Colors.white),
-                    AppSpacing.verticalMd,
-                    Text(
-                      'Menyiapkan pemutar video...',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                  ],
-                ),
-              )
-            : Chewie(controller: _chewieController!),
+              ),
+          ],
+        ),
       ),
     );
   }

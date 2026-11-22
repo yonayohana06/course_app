@@ -143,5 +143,19 @@ void main() {
       );
       expect(nextButton.onPressed, isNull);
     });
+
+    testWidgets(
+        'unmounting LessonPlayerScreen safely disposes without throwing StateError',
+        (tester) async {
+      await tester.pumpWidget(createWidgetUnderTest('l1'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Unmount the screen (triggering dispose)
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }
