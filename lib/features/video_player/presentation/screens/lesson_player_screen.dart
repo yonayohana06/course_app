@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -40,6 +41,7 @@ class LessonPlayerScreen extends ConsumerStatefulWidget {
 class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
   VideoPlayerController? _videoPlayerController;
   ChewieController? _chewieController;
+  GlobalKey _chewieKey = GlobalKey();
   bool _isInitializingVideo = false;
   String? _videoError;
   String? _currentLoadedVideoUrl;
@@ -76,9 +78,14 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
       }
     }
 
-    _chewieController?.pause();
-    _chewieController?.dispose();
-    _chewieController = null;
+    if (_chewieController != null) {
+      if (_chewieController!.isFullScreen) {
+        _chewieController!.exitFullScreen();
+      }
+      _chewieController?.pause();
+      _chewieController?.dispose();
+      _chewieController = null;
+    }
 
     _videoPlayerController?.pause();
     _videoPlayerController?.dispose();
@@ -235,6 +242,16 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
         allowFullScreen: true,
         allowMuting: true,
         showControls: true,
+        deviceOrientationsOnEnterFullScreen: const [
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ],
+        deviceOrientationsAfterFullScreen: const [
+          DeviceOrientation.portraitUp,
+          DeviceOrientation.portraitDown,
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ],
         placeholder: Container(
           color: Colors.black,
           child: const Center(
@@ -255,6 +272,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
         },
       );
 
+      _chewieKey = GlobalKey();
       setState(() {
         _videoPlayerController = controller;
         _chewieController = chewie;
@@ -586,7 +604,7 @@ class _LessonPlayerScreenState extends ConsumerState<LessonPlayerScreen> {
                         ],
                       ),
                     )
-                  : Chewie(controller: _chewieController!),
+                  : Chewie(key: _chewieKey, controller: _chewieController!),
             ),
             if (_activeCheckpoint != null && _showResumeBanner)
               Positioned(

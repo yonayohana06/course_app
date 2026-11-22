@@ -13,6 +13,7 @@ import 'package:course_app/features/download/presentation/widgets/download_actio
 import 'package:course_app/features/video_player/presentation/screens/lesson_player_screen.dart';
 
 class MockCourseRepository extends Mock implements CourseRepository {}
+
 class MockDownloadRepository extends Mock implements DownloadRepository {}
 
 void main() {
@@ -87,8 +88,9 @@ void main() {
   }
 
   group('LessonPlayerScreen UI with Mocktail', () {
-    testWidgets('renders lesson details, order badge, and summary',
-        (tester) async {
+    testWidgets('renders lesson details, order badge, and summary', (
+      tester,
+    ) async {
       await tester.pumpWidget(createWidgetUnderTest('l1'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -99,63 +101,94 @@ void main() {
       expect(find.text('Berikutnya'), findsOneWidget);
       expect(find.text('Sebelumnya'), findsOneWidget);
       expect(find.byType(DownloadActionButton), findsOneWidget);
-      verify(() => mockRepository.getCourseById('c1')).called(greaterThanOrEqualTo(1));
+      verify(() => mockRepository.getCourseById('c1'))
+          .called(greaterThanOrEqualTo(1));
     });
 
     testWidgets(
-        'displays navigation buttons with correct enabled/disabled state on first lesson',
-        (tester) async {
-      await tester.pumpWidget(createWidgetUnderTest('l1'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+      'displays navigation buttons with correct enabled/disabled state on first lesson',
+      (tester) async {
+        await tester.pumpWidget(createWidgetUnderTest('l1'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
-      // For l1 (first lesson):
-      // "Sebelumnya" should be disabled because it is the first lesson
-      final prevButton = tester.widget<OutlinedButton>(
-        find.widgetWithText(OutlinedButton, 'Sebelumnya'),
-      );
-      expect(prevButton.onPressed, isNull);
+        // For l1 (first lesson):
+        // "Sebelumnya" should be disabled because it is the first lesson
+        final prevButton = tester.widget<OutlinedButton>(
+          find.widgetWithText(OutlinedButton, 'Sebelumnya'),
+        );
+        expect(prevButton.onPressed, isNull);
 
-      // "Berikutnya" should be enabled because l2 exists
-      final nextButton = tester.widget<ElevatedButton>(
-        find.widgetWithText(ElevatedButton, 'Berikutnya'),
-      );
-      expect(nextButton.onPressed, isNotNull);
-    });
-
-    testWidgets(
-        'displays navigation buttons with correct enabled/disabled state on second/last lesson',
-        (tester) async {
-      await tester.pumpWidget(createWidgetUnderTest('l2'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      // For l2 (second lesson):
-      // "Sebelumnya" should be enabled because l1 exists
-      final prevButton = tester.widget<OutlinedButton>(
-        find.widgetWithText(OutlinedButton, 'Sebelumnya'),
-      );
-      expect(prevButton.onPressed, isNotNull);
-
-      // "Berikutnya" should be disabled because l2 is the last lesson
-      final nextButton = tester.widget<ElevatedButton>(
-        find.widgetWithText(ElevatedButton, 'Berikutnya'),
-      );
-      expect(nextButton.onPressed, isNull);
-    });
+        // "Berikutnya" should be enabled because l2 exists
+        final nextButton = tester.widget<ElevatedButton>(
+          find.widgetWithText(ElevatedButton, 'Berikutnya'),
+        );
+        expect(nextButton.onPressed, isNotNull);
+      },
+    );
 
     testWidgets(
-        'unmounting LessonPlayerScreen safely disposes without throwing StateError',
-        (tester) async {
-      await tester.pumpWidget(createWidgetUnderTest('l1'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+      'displays navigation buttons with correct enabled/disabled state on second/last lesson',
+      (tester) async {
+        await tester.pumpWidget(createWidgetUnderTest('l2'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
-      // Unmount the screen (triggering dispose)
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump();
+        // For l2 (second lesson):
+        // "Sebelumnya" should be enabled because l1 exists
+        final prevButton = tester.widget<OutlinedButton>(
+          find.widgetWithText(OutlinedButton, 'Sebelumnya'),
+        );
+        expect(prevButton.onPressed, isNotNull);
 
-      expect(tester.takeException(), isNull);
-    });
+        // "Berikutnya" should be disabled because l2 is the last lesson
+        final nextButton = tester.widget<ElevatedButton>(
+          find.widgetWithText(ElevatedButton, 'Berikutnya'),
+        );
+        expect(nextButton.onPressed, isNull);
+      },
+    );
+
+    testWidgets(
+      'unmounting LessonPlayerScreen safely disposes without throwing StateError',
+      (tester) async {
+        await tester.pumpWidget(createWidgetUnderTest('l1'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        // Unmount the screen (triggering dispose)
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'rotating between portrait and landscape preserves player widget tree without error',
+      (tester) async {
+        tester.view.physicalSize = const Size(393, 852);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
+
+        await tester.pumpWidget(createWidgetUnderTest('l1'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        // Rotate to landscape (simulating fullscreen or manual rotation)
+        tester.view.physicalSize = const Size(852, 393);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(tester.takeException(), isNull);
+
+        // Rotate back to portrait
+        tester.view.physicalSize = const Size(393, 852);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
