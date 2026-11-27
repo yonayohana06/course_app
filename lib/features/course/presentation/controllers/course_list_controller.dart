@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../domain/entities/course.dart';
 import '../../data/repositories/course_repository_impl.dart';
 
@@ -14,8 +16,8 @@ class SelectedCategoryNotifier extends Notifier<String> {
 
 final selectedCategoryProvider =
     NotifierProvider<SelectedCategoryNotifier, String>(
-  SelectedCategoryNotifier.new,
-);
+      SelectedCategoryNotifier.new,
+    );
 
 class SearchQueryNotifier extends Notifier<String> {
   @override
@@ -32,8 +34,8 @@ final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(
 
 final courseListControllerProvider =
     AsyncNotifierProvider<CourseListController, List<Course>>(
-  CourseListController.new,
-);
+      CourseListController.new,
+    );
 
 class CourseListController extends AsyncNotifier<List<Course>> {
   @override
@@ -58,8 +60,10 @@ final filteredCourseListProvider = Provider<AsyncValue<List<Course>>>((ref) {
 
   return coursesAsync.whenData((courses) {
     return courses.where((course) {
-      final matchesCategory = category == 'Semua' || course.category == category;
-      final matchesQuery = query.isEmpty ||
+      final matchesCategory =
+          category == 'Semua' || course.category == category;
+      final matchesQuery =
+          query.isEmpty ||
           course.title.toLowerCase().contains(query) ||
           course.tagline.toLowerCase().contains(query) ||
           course.instructor.name.toLowerCase().contains(query);
