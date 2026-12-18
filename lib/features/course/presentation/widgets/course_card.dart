@@ -12,6 +12,8 @@ class CourseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isCompactH = context.isCompactHeight;
+
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
@@ -28,34 +30,47 @@ class CourseCard extends StatelessWidget {
             // Thumbnail with gradient overlay & badges
             Stack(
               children: [
-                AspectRatio(
-                  aspectRatio: 16 / 9,
-                  child: course.thumbnailUrl.isNotEmpty
-                      ? Image.network(
-                          course.thumbnailUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              _buildPlaceholder(),
-                        )
-                      : _buildPlaceholder(),
-                ),
+                isCompactH
+                    ? SizedBox(
+                        height: 125,
+                        width: double.infinity,
+                        child: course.thumbnailUrl.isNotEmpty
+                            ? Image.network(
+                                course.thumbnailUrl,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    _buildPlaceholder(),
+                              )
+                            : _buildPlaceholder(),
+                      )
+                    : AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: course.thumbnailUrl.isNotEmpty
+                            ? Image.network(
+                                course.thumbnailUrl,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    _buildPlaceholder(),
+                              )
+                            : _buildPlaceholder(),
+                      ),
                 Positioned(
-                  top: AppSpacing.md,
-                  left: AppSpacing.md,
+                  top: isCompactH ? AppSpacing.sm : AppSpacing.md,
+                  left: isCompactH ? AppSpacing.sm : AppSpacing.md,
                   child: AppBadge(
                     label: course.category,
                     backgroundColor: AppColors.primary.withValues(alpha: 0.9),
                     textColor: Colors.white,
                     borderRadius: AppRadius.borderFull,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isCompactH ? AppSpacing.sm : AppSpacing.md,
                       vertical: AppSpacing.xxs,
                     ),
                   ),
                 ),
                 Positioned(
-                  top: AppSpacing.md,
-                  right: AppSpacing.md,
+                  top: isCompactH ? AppSpacing.sm : AppSpacing.md,
+                  right: isCompactH ? AppSpacing.sm : AppSpacing.md,
                   child: AppBadge(
                     label: course.rating.toStringAsFixed(1),
                     icon: HugeIcons.strokeRoundedStar,
@@ -72,7 +87,14 @@ class CourseCard extends StatelessWidget {
             ),
             // Content
             Padding(
-              padding: AppSpacing.paddingCard,
+              padding: isCompactH
+                  ? const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                    )
+                  : AppSpacing.paddingCard,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -80,23 +102,31 @@ class CourseCard extends StatelessWidget {
                     course.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.heading3,
+                    style: isCompactH
+                        ? AppTypography.heading3.copyWith(fontSize: 15)
+                        : AppTypography.heading3,
                   ),
-                  AppSpacing.verticalXs,
+                  SizedBox(
+                    height: isCompactH ? AppSpacing.xxs : AppSpacing.xs,
+                  ),
                   Text(
                     course.tagline,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodySmall,
                   ),
-                  AppSpacing.verticalSm,
+                  SizedBox(
+                    height: isCompactH ? AppSpacing.xs : AppSpacing.sm,
+                  ),
                   Divider(height: 1, color: context.borderColor),
-                  AppSpacing.verticalSm,
+                  SizedBox(
+                    height: isCompactH ? AppSpacing.xs : AppSpacing.sm,
+                  ),
                   // Metadata row: Instructor, lessons, duration
                   Row(
                     children: [
                       CircleAvatar(
-                        radius: 12,
+                        radius: isCompactH ? 10 : 12,
                         backgroundColor: AppColors.primary.withValues(
                           alpha: 0.1,
                         ),
@@ -104,13 +134,19 @@ class CourseCard extends StatelessWidget {
                           course.instructor.name.isNotEmpty
                               ? course.instructor.name[0]
                               : '?',
-                          style: AppTypography.labelSmall.copyWith(
+                          style: (isCompactH
+                                  ? AppTypography.labelSmall
+                                      .copyWith(fontSize: 10)
+                                  : AppTypography.labelSmall)
+                              .copyWith(
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      AppSpacing.horizontalSm,
+                      SizedBox(
+                        width: isCompactH ? AppSpacing.xs : AppSpacing.sm,
+                      ),
                       Expanded(
                         child: Text(
                           course.instructor.name,
@@ -130,7 +166,9 @@ class CourseCard extends StatelessWidget {
                             '${course.lessonsCount} materi',
                             style: AppTypography.labelSmall,
                           ),
-                          AppSpacing.horizontalSm,
+                          SizedBox(
+                            width: isCompactH ? AppSpacing.xs : AppSpacing.sm,
+                          ),
                           const Icon(
                             HugeIcons.strokeRoundedClock01,
                             size: 14,
@@ -158,7 +196,11 @@ class CourseCard extends StatelessWidget {
     return Container(
       color: const Color(0xFFE2E8F0),
       child: const Center(
-        child: Icon(HugeIcons.strokeRoundedCourse, size: 48, color: Color(0xFF94A3B8)),
+        child: Icon(
+          HugeIcons.strokeRoundedCourse,
+          size: 48,
+          color: Color(0xFF94A3B8),
+        ),
       ),
     );
   }

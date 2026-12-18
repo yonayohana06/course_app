@@ -163,64 +163,14 @@ void main() {
       expect(find.text('1'), findsOneWidget);
     });
 
-    testWidgets('uses SliverAppBar that collapses on scroll to give more list visibility',
-        (tester) async {
-      final multipleCourses = List.generate(
-        10,
-        (i) => Course(
-          id: 'c$i',
-          title: 'Course $i',
-          tagline: 'Tagline $i',
-          description: 'Description $i',
-          instructor: Instructor(
-            name: 'Instructor $i',
-            role: 'Role $i',
-            avatarUrl: '',
-          ),
-          thumbnailUrl: '',
-          category: 'Mobile Development',
-          level: 'Beginner',
-          totalDuration: '1 jam',
-          rating: 4.8,
-          lessonsCount: 1,
-          lessons: const [],
-        ),
-      );
-
+    testWidgets('uses standard AppBar on Scaffold', (tester) async {
       when(() => mockRepository.getCourses())
-          .thenAnswer((_) async => multipleCourses);
-
-      tester.view.physicalSize = const Size(400, 600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+          .thenAnswer((_) async => [dummyCourse]);
 
       await tester.pumpWidget(createWidgetUnderTest(mockRepository));
       await tester.pumpAndSettle();
 
-      expect(find.byType(SliverAppBar), findsOneWidget);
-      expect(find.text('E-Learning Platform'), findsOneWidget);
-      final initialTitleY = tester.getTopLeft(find.text('E-Learning Platform')).dy;
-
-      // Scroll down on the course list
-      await tester.drag(find.text('Course 0'), const Offset(0, -300));
-      await tester.pumpAndSettle();
-
-      // Title should have moved up/offscreen as SliverAppBar collapses
-      final hasTitle = find.text('E-Learning Platform').evaluate().isNotEmpty;
-      if (hasTitle) {
-        final scrolledTitleY = tester.getTopLeft(find.text('E-Learning Platform')).dy;
-        expect(scrolledTitleY, lessThan(initialTitleY));
-      } else {
-        expect(hasTitle, isFalse);
-      }
-
-      // Scroll back up to float/snap SliverAppBar into view
-      await tester.drag(find.byType(ListView).last, const Offset(0, 200));
-      await tester.pumpAndSettle();
-
+      expect(find.byType(AppBar), findsOneWidget);
       expect(find.text('E-Learning Platform'), findsOneWidget);
     });
   });
